@@ -41,7 +41,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const pageId = String(req.body?.pageId ?? "").trim();
   const action = String(req.body?.action ?? "").trim() as Action;
-  if (!pageId || !["ready", "waiting", "due", "park", "snooze"].includes(action)) {
+  if (!/^[0-9a-f]{32}$/i.test(pageId.replace(/-/g, "")) || !["ready", "waiting", "due", "park", "snooze"].includes(action)) {
     return res.status(400).json({ ok: false, error: "pageId and a valid action are required" });
   }
 
