@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
-import { authorizeOperator } from "../lib/auth.js";
-import { queryAllDatabasePages, readNotionText } from "../lib/notion.js";
+import { authorizeOperator } from "../../server/firstline-api/auth.js";
+import { queryAllDatabasePages, readNotionText } from "../../server/firstline-api/notion.js";
 
 
 
