@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { Client } from "@notionhq/client";
 import { validateNotionDatabaseContract } from "./notion.js";
+import { validateNotionDatabaseContract } from "./notion.js";
 
 export const DiagnosticSchema = z.object({
   orgType: z.string().trim().min(1).max(120),
