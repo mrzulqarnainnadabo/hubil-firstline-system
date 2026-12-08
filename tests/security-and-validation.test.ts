@@ -5,6 +5,7 @@ import { DiagnosticSchema } from "../api/lib/diagnostic.js";
 import { chooseContactChannel, hasPermittedManualContact } from "../api/lib/outreach-safety.js";
 import { shouldSkipAutopilotState } from "../api/lib/autopilot-safety.js";
 import { queryAllDatabasePages, validateNotionDatabaseContract } from "../api/lib/notion.js";
+import healthHandler from "../api/health.js";
 
 function request(authorization?: string) {
   return { headers: authorization ? { authorization } : {} } as VercelRequest;
@@ -13,6 +14,40 @@ function request(authorization?: string) {
 afterEach(() => {
   delete process.env.FIRSTLINE_OPS_SECRET;
   delete process.env.CRON_SECRET;
+  delete process.env.NOTION_API_KEY;
+  delete process.env.NOTION_DATABASE_ID;
+});
+
+describe("FirstLine readiness health endpoint", () => {
+  function responseRecorder() {
+    let statusCode = 200;
+    let body: Record<string, unknown> = {};
+    const response = {
+      status(code: number) { statusCode = code; return this; },
+      json(value: Record<string, unknown>) { body = value; return this; },
+    };
+    return { response: response as never, get statusCode() { return statusCode; }, get body() { return body; } };
+  }
+
+  it("reports degraded readiness when required configuration is missing", () => {
+    const recorded = responseRecorder();
+    healthHandler(request(), recorded.response);
+    expect(recorded.statusCode).toBe(503);
+    expect(recorded.body.status).toBe("degraded");
+    expect(recorded.body.ready).toBe(false);
+  });
+
+  it("reports ready only when Notion, operator and cron configuration is present", () => {
+    process.env.NOTION_API_KEY = "notion-test-token";
+    process.env.NOTION_DATABASE_ID = "database-id";
+    process.env.FIRSTLINE_OPS_SECRET = "operator-secret-with-at-least-32-characters";
+    process.env.CRON_SECRET = "cron-secret-with-at-least-32-characters";
+    const recorded = responseRecorder();
+    healthHandler(request(), recorded.response);
+    expect(recorded.statusCode).toBe(200);
+    expect(recorded.body.status).toBe("ready");
+    expect(recorded.body.ready).toBe(true);
+  });
 });
 
 describe("FirstLine private API authorization", () => {
