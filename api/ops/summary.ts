@@ -1,16 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
 import { authorizeOperator } from "../lib/auth.js";
-
-function textProperty(properties: Record<string, any>, name: string): string {
-  const p = properties[name];
-  if (!p) return "";
-  if (p.type === "title") return (p.title ?? []).map((x: any) => x.plain_text ?? "").join("");
-  if (p.type === "rich_text") return (p.rich_text ?? []).map((x: any) => x.plain_text ?? "").join("");
-  if (p.type === "select") return p.select?.name ?? "";
-  return "";
-}
-
+import { queryAllDatabasePages, readNotionText } from "../lib/notion.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") return res.status(405).json({ ok: false, error: "Method not allowed" });
@@ -22,13 +13,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const notion = new Client({ auth: process.env.NOTION_API_KEY });
-  const result = await notion.databases.query({ database_id: process.env.NOTION_DATABASE_ID, page_size: 100 });
-  const rows = result.results.filter((p: any) => p.object === "page").map((p: any) => {
+  const { pages, truncated } = await queryAllDatabasePages(notion, process.env.NOTION_DATABASE_ID, { maxResults: 2000 });
+  const rows = pages.map((p: any) => {
     const props = p.properties as Record<string, any>;
     return {
       id: p.id,
       url: p.url,
-      name: textProperty(props, "Name"),
+      name: readNotionText(props, "Name"),
       status: textProperty(props, "Status"),
       priority: textProperty(props, "Priority"),
       automationState: textProperty(props, "Automation State"),
@@ -54,6 +45,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .filter((r) => ["Needs review", "Follow-up due", "Ready for human"].includes(r.automationState))
       .sort((a, b) => (a.priority === "High" ? -1 : 0) - (b.priority === "High" ? -1 : 0))
       .slice(0, 20),
+    scanned: rows.length,
+    truncated,
     generatedAt: new Date().toISOString(),
   });
 }
