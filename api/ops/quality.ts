@@ -1,10 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
+import { authorizeOperator } from "../lib/auth.js";
 
-function authorized(req: VercelRequest) {
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && req.headers.authorization === `Bearer ${secret}`;
-}
 
 function text(properties: Record<string, any>, name: string) {
   const p = properties[name];
@@ -23,7 +20,9 @@ function normalize(value: string) {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") return res.status(405).json({ ok: false, error: "Method not allowed" });
-  if (!authorized(req)) return res.status(401).json({ ok: false, error: "Unauthorized" });
+  const authorization = authorizeOperator(req);
+  if (authorization === "missing") return res.status(503).json({ ok: false, error: "Operations access is not configured" });
+  if (authorization !== "authorized") return res.status(401).json({ ok: false, error: "Unauthorized" });
   if (!process.env.NOTION_API_KEY || !process.env.NOTION_DATABASE_ID) {
     return res.status(503).json({ ok: false, error: "Notion is not configured" });
   }
@@ -60,7 +59,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   for (const [key, names] of seen) {
-    if (names.length > 1) issues.push({ type: "possible-duplicate", key, names });
+    if (names.length > 1) issues.push({ type: "possible-duplicate", names });
   }
 
   return res.status(200).json({
