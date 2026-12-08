@@ -1,27 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
+import { authorizeCron } from "../lib/auth.js";
+import { queryAllDatabasePages, readNotionDate, readNotionText } from "../lib/notion.js";
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
 
-function isAuthorized(req: VercelRequest): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return true;
-  const auth = req.headers.authorization;
-  return auth === `Bearer ${secret}`;
-}
 
-function textProperty(properties: Record<string, any>, name: string): string {
-  const p = properties[name];
-  if (!p) return "";
-  if (p.type === "title") return (p.title ?? []).map((x: any) => x.plain_text ?? "").join("");
-  if (p.type === "rich_text") return (p.rich_text ?? []).map((x: any) => x.plain_text ?? "").join("");
-  if (p.type === "select") return p.select?.name ?? "";
-  return "";
-}
-
-function dateProperty(properties: Record<string, any>, name: string): string | null {
-  return properties[name]?.date?.start ?? null;
-}
 
 function daysSince(date: string): number {
   const then = new Date(`${date}T00:00:00Z`).getTime();
@@ -52,16 +36,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  if (!isAuthorized(req)) return res.status(401).json({ ok: false, error: "Unauthorized" });
+  const authorization = authorizeCron(req);\n  if (authorization === "missing") return res.status(503).json({ ok: false, error: "Cron authentication is not configured" });\n  if (authorization !== "authorized") return res.status(401).json({ ok: false, error: "Unauthorized" });
   if (!process.env.NOTION_API_KEY || !DATABASE_ID) {
     return res.status(503).json({ ok: false, error: "Notion automation is not configured" });
   }
 
   const notion = new Client({ auth: process.env.NOTION_API_KEY });
   const today = new Date().toISOString().slice(0, 10);
-  const result = await notion.databases.query({
-    database_id: DATABASE_ID,
-    page_size: 100,
+  const { pages, truncated } = await queryAllDatabasePages(notion, DATABASE_ID, {
+    maxResults: 2000,
     filter: {
       or: [
         { property: "Status", select: { equals: "Briefed" } },
@@ -80,12 +63,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (page.object !== "page") continue;
     reviewed += 1;
     const properties = page.properties as Record<string, any>;
-    const name = textProperty(properties, "Name") || "Unnamed client";
+    const name = readNotionText(properties, "Name") || "Unnamed client";
     const status = textProperty(properties, "Status");
     const state = textProperty(properties, "Automation State");
     const priority = textProperty(properties, "Priority");
     const nextAction = textProperty(properties, "Next Action");
-    const followUp = dateProperty(properties, "Follow-up Due");
+    const followUp = readNotionDate(properties, "Follow-up Due");
     const lastRun = dateProperty(properties, "Last Automation Run");
 
     // A human can park or activate a record. The autopilot respects those decisions.
@@ -141,5 +124,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   console.log(JSON.stringify({ event: "firstline.autopilot.completed", reviewed, due, reminders, at: new Date().toISOString() }));
-  return res.status(200).json({ ok: true, reviewed, due, reminders, actions, ranAt: new Date().toISOString() });
+  return res.status(200).json({ ok: true, reviewed, due, reminders, actions, truncated, ranAt: new Date().toISOString() });
 }
