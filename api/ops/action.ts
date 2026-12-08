@@ -47,7 +47,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const notion = new Client({ auth: process.env.NOTION_API_KEY });
   const page = await notion.pages.retrieve({ page_id: pageId });
-  if (page.object !== "page" || page.parent?.database_id?.replace(/-/g, "") !== DATABASE_ID?.replace(/-/g, "")) return res.status(404).json({ ok: false, error: "Client record not found" });
+  if (page.object !== "page" || (page as unknown as { parent?: { database_id?: string } }).parent?.database_id?.replace(/-/g, "") !== DATABASE_ID?.replace(/-/g, "")) return res.status(404).json({ ok: false, error: "Client record not found" });
 
   const today = new Date().toISOString().slice(0, 10);
   const updates: Record<string, any> = { "Last Automation Run": date(today) };
