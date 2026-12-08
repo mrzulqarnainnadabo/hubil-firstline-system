@@ -9,6 +9,8 @@
 | `FIRSTLINE_OPS_SECRET` | Private operator API bearer secret; minimum 32 characters | Yes for /ops |
 | `CRON_SECRET` | Separate Vercel scheduled-job bearer secret; minimum 32 characters | Yes for cron |
 | `FIRSTLINE_AUTOPILOT_WEBHOOK_URL` | Optional internal notification webhook | No |
+| `VITE_ANALYTICS_ENDPOINT`, `VITE_ANALYTICS_WEBSITE_ID` | Optional browser-visible analytics configuration | No |
+| `BUILT_IN_FORGE_API_URL`, `BUILT_IN_FORGE_API_KEY` | Optional development storage proxy | No |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `FOUNDER_WHATSAPP_TO` | Optional founder-only high-priority alert channel | No |
 | `RESEND_API_KEY`, `FOUNDER_EMAIL_TO`, `NOTIFY_EMAIL_FROM` | Optional founder-only email alert channel | No |
 | `PORT`, `NODE_ENV` | Local Express runtime | No |
