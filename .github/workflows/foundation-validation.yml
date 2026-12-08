@@ -1,0 +1,69 @@
+name: FirstLine foundation validation and package
+
+on:
+  push:
+    branches:
+      - foundation/secure-operations-2026-12-08
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.4.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - name: Refresh and validate lockfile
+        run: |
+          pnpm install --no-frozen-lockfile
+          pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm check
+      - name: Unit tests
+        run: pnpm test
+      - name: Production build
+        run: pnpm build
+      - name: Package complete source archive
+        run: |
+          mkdir -p release
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+
+          root = Path(".").resolve()
+          archive = root / "release" / "hubil-firstline-operating-system-foundation.zip"
+          excluded_dirs = {".git", "node_modules", "dist", ".vercel", ".next", ".turbo", ".cache", "__pycache__", "coverage", "release"}
+          excluded_names = {".env"}
+          with ZipFile(archive, "w", ZIP_DEFLATED) as zf:
+              for path in root.rglob("*"):
+                  if not path.is_file():
+                      continue
+                  rel = path.relative_to(root)
+                  if any(part in excluded_dirs for part in rel.parts):
+                      continue
+                  if path.name in excluded_names or (path.name.startswith(".env.") and path.name != ".env.example"):
+                      continue
+                  if path.name.endswith((".log", ".tsbuildinfo", ".pyc")):
+                      continue
+                  if any(part.lower() in {"private-data", "client-records", "customer-exports"} for part in rel.parts):
+                      continue
+                  zf.write(path, Path("hubil-firstline-system") / rel)
+          print(f"Created {archive} ({archive.stat().st_size} bytes)")
+          PY
+      - name: Upload project archive and refreshed lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: hubil-firstline-foundation-delivery
+          path: |
+            release/hubil-firstline-operating-system-foundation.zip
+            pnpm-lock.yaml
+          if-no-files-found: error
+          retention-days: 14
