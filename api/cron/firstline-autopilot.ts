@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
 import { authorizeCron } from "../lib/auth.js";
+import { shouldSkipAutopilotState } from "../lib/autopilot-safety.js";
 import { queryAllDatabasePages, readNotionDate, readNotionText } from "../lib/notion.js";
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
@@ -69,7 +70,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const followUp = readNotionDate(properties, "Follow-up Due");
       const lastRun = readNotionDate(properties, "Last Automation Run");
 
-      if (state === "Parked" || state === "Active") continue;
+      if (shouldSkipAutopilotState(state)) continue;
 
       const created = properties["Date Added"]?.created_time;
       const age = created ? daysSince(created) : 0;
