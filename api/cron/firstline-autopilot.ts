@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
-import { authorizeCron } from "../lib/auth.js";
-import { shouldSkipAutopilotState } from "../lib/autopilot-safety.js";
-import { queryAllDatabasePages, readNotionDate, readNotionText } from "../lib/notion.js";
+import { authorizeCron } from "../../server/firstline-api/auth.js";
+import { shouldSkipAutopilotState } from "../../server/firstline-api/autopilot-safety.js";
+import { queryAllDatabasePages, readNotionDate, readNotionText } from "../../server/firstline-api/notion.js";
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
 
