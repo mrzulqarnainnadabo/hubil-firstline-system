@@ -1,14 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
+import { authorizeOperator } from "../lib/auth.js";
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
 
 type Action = "ready" | "waiting" | "due" | "park" | "snooze";
 
-function authorized(req: VercelRequest) {
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && req.headers.authorization === `Bearer ${secret}`;
-}
 
 function datePlusBusinessDays(days: number) {
   const date = new Date();
@@ -35,7 +32,9 @@ function date(start: string | null) {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
-  if (!authorized(req)) return res.status(401).json({ ok: false, error: "Unauthorized" });
+  const authorization = authorizeOperator(req);
+  if (authorization === "missing") return res.status(503).json({ ok: false, error: "Operations access is not configured" });
+  if (authorization !== "authorized") return res.status(401).json({ ok: false, error: "Unauthorized" });
   if (!process.env.NOTION_API_KEY || !DATABASE_ID) {
     return res.status(503).json({ ok: false, error: "Notion is not configured" });
   }
@@ -48,7 +47,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const notion = new Client({ auth: process.env.NOTION_API_KEY });
   const page = await notion.pages.retrieve({ page_id: pageId });
-  if (page.object !== "page") return res.status(404).json({ ok: false, error: "Client record not found" });
+  if (page.object !== "page" || page.parent?.database_id?.replace(/-/g, "") !== DATABASE_ID?.replace(/-/g, "")) return res.status(404).json({ ok: false, error: "Client record not found" });
 
   const today = new Date().toISOString().slice(0, 10);
   const updates: Record<string, any> = { "Last Automation Run": date(today) };
