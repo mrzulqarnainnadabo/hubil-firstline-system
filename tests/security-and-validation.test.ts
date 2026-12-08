@@ -3,7 +3,7 @@ import type { VercelRequest } from "@vercel/node";
 import { authorizeCron, authorizeOperator } from "../api/lib/auth.js";
 import { DiagnosticSchema } from "../api/lib/diagnostic.js";
 import { chooseContactChannel, hasPermittedManualContact } from "../api/lib/outreach-safety.js";
-import { queryAllDatabasePages } from "../api/lib/notion.js";
+import { queryAllDatabasePages, validateNotionDatabaseContract } from "../api/lib/notion.js";
 
 function request(authorization?: string) {
   return { headers: authorization ? { authorization } : {} } as VercelRequest;
@@ -119,5 +119,13 @@ describe("Notion database pagination", () => {
     const result = await queryAllDatabasePages(fake as never, "database-id", { maxResults: 1 });
     expect(result.pages).toHaveLength(1);
     expect(result.truncated).toBe(true);
+  });
+});
+
+describe("Notion database contract", () => {
+  it("fails closed when required live properties are missing", async () => {
+    const fake = { databases: { retrieve: async () => ({ properties: {} }) } };
+    await expect(validateNotionDatabaseContract(fake as never, "database-id"))
+      .rejects.toThrow('missing property "Name"');
   });
 });
