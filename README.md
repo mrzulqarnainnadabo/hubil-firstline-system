@@ -126,6 +126,7 @@ Do not deploy a branch or enable scheduled writes against production Notion unti
 
 See:
 - [System architecture](docs/architecture/system-architecture.md)
+- [Notion data contract](docs/architecture/notion-data-contract.md)
 - [Operating playbook](docs/operating-methodology/firstline-operating-playbook.md)
 - [Quality and acceptance](docs/quality-standards/quality-and-acceptance.md)
 - [Foundation activation checklist](docs/handover/foundation-activation-checklist.md)
