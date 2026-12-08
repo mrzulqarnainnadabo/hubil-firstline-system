@@ -5,17 +5,17 @@ import { z } from "zod";
 import { Client } from "@notionhq/client";
 
 export const DiagnosticSchema = z.object({
-  orgType: z.string().min(1),
-  statedOutcome: z.string().min(1).max(800),
-  dominantGap: z.string().min(1),
-  scale: z.string().min(1),
-  horizon: z.string().min(1),
-  role: z.string().min(1),
-  fullName: z.string().min(1).max(120),
-  contact: z.string().min(5).max(120),
-  orgName: z.string().max(200).optional().default(""),
-  heardAbout: z.string().max(200).optional().default(""),
-  source: z.string().default("FirstLine Diagnostic"),
+  orgType: z.string().trim().min(1).max(120),
+  statedOutcome: z.string().trim().min(1).max(800),
+  dominantGap: z.string().trim().min(1).max(160),
+  scale: z.string().trim().min(1).max(100),
+  horizon: z.string().trim().min(1).max(100),
+  role: z.string().trim().min(1).max(100),
+  fullName: z.string().trim().min(1).max(120),
+  contact: z.string().trim().min(5).max(120),
+  orgName: z.string().trim().max(200).optional().default(""),
+  heardAbout: z.string().trim().max(200).optional().default(""),
+  source: z.string().trim().max(80).default("FirstLine Diagnostic"),
   submittedAt: z.string().datetime().optional(),
 });
 
