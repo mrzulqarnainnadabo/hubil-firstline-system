@@ -116,7 +116,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       sendsPerformed: 0,
       phoneNumbersAreNotTreatedAsWhatsAppConsent: true,
       legacyWhatsAppFieldDoesNotImplyConsent: true,
-      whatsappOutreachDisabledUntilExplicitConsentExists: true,\n      legacyWhatsAppFieldDoesNotImplyConsent: true,\n      whatsappOutreachDisabledUntilExplicitConsentExists: true,
+      whatsappOutreachDisabledUntilExplicitConsentExists: true,
       parkedAndActiveExcluded: true,
       deliveredClientsExcluded: true,
     },
