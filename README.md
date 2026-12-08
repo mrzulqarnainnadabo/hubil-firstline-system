@@ -96,7 +96,7 @@ Operator endpoints require `Authorization: Bearer <FIRSTLINE_OPS_SECRET>`. Cron 
 - No prospect outreach is sent by the outreach planner.
 - Phone numbers are not interpreted as WhatsApp consent.
 - Legacy values in a WhatsApp property do not establish consent; WhatsApp outreach remains disabled until an explicit consent model exists.
-- Parked and Active client records are excluded from autopilot triage.
+- Parked, Active and Ready for human records are excluded from autopilot triage so scheduled runs cannot overwrite an operator's pending decision.
 - Delivered and Support records are excluded from proactive outreach planning.
 - Follow-up cooldowns remain in place.
 - Notion scans paginate and report when their configured ceiling is reached.
