@@ -3,6 +3,7 @@
  */
 import { z } from "zod";
 import { Client } from "@notionhq/client";
+import { validateNotionDatabaseContract } from "./notion.js";
 
 export const DiagnosticSchema = z.object({
   orgType: z.string().trim().min(1).max(120),
@@ -166,6 +167,7 @@ export async function createNotionClientPage(record: DiagnosticRecord): Promise<
   if (!apiKey || !databaseId) return null;
 
   const notion = new Client({ auth: apiKey });
+  await validateNotionDatabaseContract(notion, databaseId);
   const { track, briefText, firstMove, priority } = generateBrief(record);
   const plan = automationPlan(priority, firstMove);
   const titleName = record.orgName?.trim() || `${record.fullName} — ${record.orgType.slice(0, 40)}`;
