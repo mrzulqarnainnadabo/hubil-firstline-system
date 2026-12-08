@@ -22,17 +22,6 @@ function daysSince(value: string): number | null {
 }
 
 
-function contactable(email: string, whatsapp: string, phone: string) {
-  return Boolean(email || whatsapp || phone);
-}
-
-function chooseChannel(email: string, whatsapp: string, phone: string): "email" | "whatsapp" | "phone" | "manual" {
-  if (email) return "email";
-  if (whatsapp) return "whatsapp";
-  if (phone) return "phone";
-  return "manual";
-}
-
 function draft(name: string, contact: string, status: string, nextAction: string) {
   const greeting = contact || name || "there";
   if (status === "Proposal") {
@@ -65,16 +54,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   for (const page of pages) {
     const p = page.properties as Record<string, any>;
     const name = readNotionText(p, "Name") || "Unnamed client";
-    const contact = text(p, "Contact Person");
-    const status = text(p, "Status");
-    const state = text(p, "Automation State");
-    const priority = text(p, "Priority");
-    const nextAction = text(p, "Next Action");
-    const email = text(p, "Email");
-    const whatsapp = text(p, "WhatsApp");
-    const phone = text(p, "Phone");
+    const contact = readNotionText(p, "Contact Person");
+    const status = readNotionText(p, "Status");
+    const state = readNotionText(p, "Automation State");
+    const priority = readNotionText(p, "Priority");
+    const nextAction = readNotionText(p, "Next Action");
+    const email = readNotionText(p, "Email");
+    const phone = readNotionText(p, "Phone");
     const lastRun = readNotionDate(p, "Last Automation Run");
-    const followUp = date(p, "Follow-up Due");
+    const followUp = readNotionDate(p, "Follow-up Due");
 
     if (!status) { excluded.missing_stage += 1; continue; }
     if (state === "Parked") { excluded.parked += 1; continue; }
@@ -126,7 +114,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       cooldownBasis: "Last Automation Run (not proof of client contact)",
       humanApprovalRequired: true,
       sendsPerformed: 0,
-      phoneNumbersAreNotTreatedAsWhatsAppConsent: true,\n      legacyWhatsAppFieldDoesNotImplyConsent: true,\n      whatsappOutreachDisabledUntilExplicitConsentExists: true,
+      phoneNumbersAreNotTreatedAsWhatsAppConsent: true,
+      legacyWhatsAppFieldDoesNotImplyConsent: true,
+      whatsappOutreachDisabledUntilExplicitConsentExists: true,\n      legacyWhatsAppFieldDoesNotImplyConsent: true,\n      whatsappOutreachDisabledUntilExplicitConsentExists: true,
       parkedAndActiveExcluded: true,
       deliveredClientsExcluded: true,
     },
