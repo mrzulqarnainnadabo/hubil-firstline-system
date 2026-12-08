@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
-import { authorizeOperator } from "../lib/auth.js";
-import { queryAllDatabasePages, readNotionText, readNotionDate } from "../lib/notion.js";
-import { chooseContactChannel, hasPermittedManualContact } from "../lib/outreach-safety.js";
+import { authorizeOperator } from "../../server/firstline-api/auth.js";
+import { queryAllDatabasePages, readNotionText, readNotionDate } from "../../server/firstline-api/notion.js";
+import { chooseContactChannel, hasPermittedManualContact } from "../../server/firstline-api/outreach-safety.js";
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
 const MAX_SCAN = 2000;
