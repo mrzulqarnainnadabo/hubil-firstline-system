@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
+import { authorizeOperator } from "../lib/auth.js";
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
 const MAX_SCAN = 2000;
@@ -32,10 +33,6 @@ function daysSince(value: string): number | null {
   return Math.max(0, Math.floor((Date.now() - ms) / 86_400_000));
 }
 
-function authorized(req: VercelRequest) {
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && req.headers.authorization === `Bearer ${secret}`;
-}
 
 function contactable(email: string, whatsapp: string, phone: string) {
   return Boolean(email || whatsapp || phone);
@@ -63,8 +60,10 @@ function draft(name: string, contact: string, status: string, nextAction: string
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== "GET" && req.method !== "POST") return res.status(405).json({ ok: false, error: "Method not allowed" });
-  if (!authorized(req)) return res.status(401).json({ ok: false, error: "Unauthorized" });
+  if (req.method !== "GET") { res.setHeader("Allow", "GET"); return res.status(405).json({ ok: false, error: "Method not allowed" }); }
+  const authorization = authorizeOperator(req);
+  if (authorization === "missing") return res.status(503).json({ ok: false, error: "Operations access is not configured" });
+  if (authorization !== "authorized") return res.status(401).json({ ok: false, error: "Unauthorized" });
   if (!process.env.NOTION_API_KEY || !DATABASE_ID) return res.status(503).json({ ok: false, error: "Notion is not configured" });
 
   const notion = new Client({ auth: process.env.NOTION_API_KEY });
