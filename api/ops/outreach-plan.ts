@@ -1,25 +1,12 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
 import { authorizeOperator } from "../lib/auth.js";
+import { queryAllDatabasePages, readNotionText, readNotionDate } from "../lib/notion.js";
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
 const MAX_SCAN = 2000;
 const COOLDOWN_DAYS = 7;
 
-function text(properties: Record<string, any>, name: string): string {
-  const p = properties[name];
-  if (!p) return "";
-  if (p.type === "title") return (p.title ?? []).map((x: any) => x.plain_text ?? "").join("").trim();
-  if (p.type === "rich_text") return (p.rich_text ?? []).map((x: any) => x.plain_text ?? "").join("").trim();
-  if (p.type === "select") return p.select?.name ?? "";
-  if (p.type === "email") return p.email ?? "";
-  if (p.type === "phone_number") return p.phone_number ?? "";
-  return "";
-}
-
-function date(properties: Record<string, any>, name: string): string {
-  return properties[name]?.date?.start ?? "";
-}
 
 function dateMs(value: string): number {
   if (!value) return 0;
@@ -67,13 +54,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!process.env.NOTION_API_KEY || !DATABASE_ID) return res.status(503).json({ ok: false, error: "Notion is not configured" });
 
   const notion = new Client({ auth: process.env.NOTION_API_KEY });
-  const pages: any[] = [];
-  let cursor: string | undefined;
-  do {
-    const result = await notion.databases.query({ database_id: DATABASE_ID, page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) });
-    pages.push(...result.results.filter((p: any) => p.object === "page"));
-    cursor = result.has_more ? result.next_cursor ?? undefined : undefined;
-  } while (cursor && pages.length < MAX_SCAN);
+  const { pages, truncated } = await queryAllDatabasePages(notion, DATABASE_ID, { maxResults: MAX_SCAN });
 
   const now = new Date();
   const cutoff = now.getTime() - COOLDOWN_DAYS * 86_400_000;
@@ -82,7 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   for (const page of pages) {
     const p = page.properties as Record<string, any>;
-    const name = text(p, "Name") || "Unnamed client";
+    const name = readNotionText(p, "Name") || "Unnamed client";
     const contact = text(p, "Contact Person");
     const status = text(p, "Status");
     const state = text(p, "Automation State");
@@ -91,7 +72,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const email = text(p, "Email");
     const whatsapp = text(p, "WhatsApp");
     const phone = text(p, "Phone");
-    const lastRun = date(p, "Last Automation Run");
+    const lastRun = readNotionDate(p, "Last Automation Run");
     const followUp = date(p, "Follow-up Due");
 
     if (!status) { excluded.missing_stage += 1; continue; }
@@ -135,6 +116,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     mission: "safe-outreach-plan",
     generatedAt: now.toISOString(),
     scanned: pages.length,
+    truncated,
     candidates: candidates.length,
     byChannel,
     exclusions: excluded,
