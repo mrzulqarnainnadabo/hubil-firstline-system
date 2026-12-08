@@ -3,6 +3,7 @@ import type { VercelRequest } from "@vercel/node";
 import { authorizeCron, authorizeOperator } from "../api/lib/auth.js";
 import { DiagnosticSchema } from "../api/lib/diagnostic.js";
 import { chooseContactChannel, hasPermittedManualContact } from "../api/lib/outreach-safety.js";
+import { shouldSkipAutopilotState } from "../api/lib/autopilot-safety.js";
 import { queryAllDatabasePages, validateNotionDatabaseContract } from "../api/lib/notion.js";
 
 function request(authorization?: string) {
@@ -70,6 +71,16 @@ describe("Public diagnostic input validation", () => {
   it("rejects oversized outcome and contact fields", () => {
     expect(DiagnosticSchema.safeParse({ ...valid, statedOutcome: "x".repeat(801) }).success).toBe(false);
     expect(DiagnosticSchema.safeParse({ ...valid, contact: "x" }).success).toBe(false);
+  });
+});
+
+describe("scheduled triage safety", () => {
+  it("does not overwrite parked, active or human-review records", () => {
+    expect(shouldSkipAutopilotState("Parked")).toBe(true);
+    expect(shouldSkipAutopilotState("Active")).toBe(true);
+    expect(shouldSkipAutopilotState("Ready for human")).toBe(true);
+    expect(shouldSkipAutopilotState("Waiting for reply")).toBe(false);
+    expect(shouldSkipAutopilotState("Needs review")).toBe(false);
   });
 });
 
