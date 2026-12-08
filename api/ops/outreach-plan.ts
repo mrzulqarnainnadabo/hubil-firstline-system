@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
 import { authorizeOperator } from "../lib/auth.js";
 import { queryAllDatabasePages, readNotionText, readNotionDate } from "../lib/notion.js";
+import { chooseContactChannel, hasPermittedManualContact } from "../lib/outreach-safety.js";
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
 const MAX_SCAN = 2000;
@@ -79,7 +80,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (state === "Parked") { excluded.parked += 1; continue; }
     if (state === "Active") { excluded.active += 1; continue; }
     if (["Delivered", "Support"].includes(status)) { excluded.delivered += 1; continue; }
-    if (!contactable(email, whatsapp, phone)) { excluded.no_contact += 1; continue; }
+    if (!hasPermittedManualContact({ email, phone })) { excluded.no_contact += 1; continue; }
 
     const lastMs = dateMs(lastRun);
     if (lastMs && lastMs >= cutoff) { excluded.recent_automation_run += 1; continue; }
@@ -88,7 +89,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const stageEligible = ["Lead", "Briefed", "Discovery", "Proposal"].includes(status);
     if (!stageEligible) continue;
 
-    const channel = chooseChannel(email, whatsapp, phone);
+    const channel = chooseContactChannel({ email, phone });
     candidates.push({
       id: page.id,
       url: page.url,
@@ -97,7 +98,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       status,
       priority,
       channel,
-      contact: channel === "email" ? email : channel === "whatsapp" ? whatsapp : phone,
+      contact: channel === "email" ? email : channel === "phone" ? phone : "",
       nextAction,
       overdue,
       daysSinceAutomation: daysSince(lastRun),
@@ -125,7 +126,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       cooldownBasis: "Last Automation Run (not proof of client contact)",
       humanApprovalRequired: true,
       sendsPerformed: 0,
-      phoneNumbersAreNotTreatedAsWhatsAppConsent: true,
+      phoneNumbersAreNotTreatedAsWhatsAppConsent: true,\n      legacyWhatsAppFieldDoesNotImplyConsent: true,\n      whatsappOutreachDisabledUntilExplicitConsentExists: true,
       parkedAndActiveExcluded: true,
       deliveredClientsExcluded: true,
     },
