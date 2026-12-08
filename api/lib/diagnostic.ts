@@ -203,12 +203,12 @@ export async function createNotionClientPage(record: DiagnosticRecord): Promise<
 
   if (looksLikePhone) {
     properties.Phone = { phone_number: contact };
-    properties.WhatsApp = rt(contact);
+    // A phone number is stored as a phone number, never as WhatsApp consent.
   } else if (contact.includes("@")) {
     properties.Email = { email: contact };
-    properties.WhatsApp = rt(contact);
+    // Email address is stored only in the email property.
   } else {
-    properties.WhatsApp = rt(contact);
+    // Unclassified contact details remain in the diagnostic notes; no channel consent is inferred.
   }
 
   const legacyType: Record<string, string> = {
