@@ -4,8 +4,8 @@ import {
   createNotionClientPage,
   generateBrief,
   type DiagnosticRecord,
-} from "./lib/diagnostic.js";
-import { notifyFounderIfHigh } from "./lib/notify.js";
+} from "../server/firstline-api/diagnostic.js";
+import { notifyFounderIfHigh } from "../server/firstline-api/notify.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
