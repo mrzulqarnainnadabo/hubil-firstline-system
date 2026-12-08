@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { VercelRequest } from "@vercel/node";
 import { authorizeCron, authorizeOperator } from "../api/lib/auth.js";
 import { DiagnosticSchema } from "../api/lib/diagnostic.js";
+import { chooseContactChannel, hasPermittedManualContact } from "../api/lib/outreach-safety.js";
+import { queryAllDatabasePages } from "../api/lib/notion.js";
 
 function request(authorization?: string) {
   return { headers: authorization ? { authorization } : {} } as VercelRequest;
@@ -68,5 +70,54 @@ describe("Public diagnostic input validation", () => {
   it("rejects oversized outcome and contact fields", () => {
     expect(DiagnosticSchema.safeParse({ ...valid, statedOutcome: "x".repeat(801) }).success).toBe(false);
     expect(DiagnosticSchema.safeParse({ ...valid, contact: "x" }).success).toBe(false);
+  });
+});
+
+describe("outreach contact safety", () => {
+  it("does not treat a legacy WhatsApp field or phone number as WhatsApp consent", () => {
+    expect(chooseContactChannel({ phone: "+2348012345678" })).toBe("phone");
+    expect(hasPermittedManualContact({ phone: "+2348012345678" })).toBe(true);
+    expect(hasPermittedManualContact({})).toBe(false);
+  });
+
+  it("prefers email and never chooses WhatsApp from stored contact fields", () => {
+    expect(chooseContactChannel({ email: "person@example.com", phone: "+2348012345678" })).toBe("email");
+  });
+});
+
+describe("Notion database pagination", () => {
+  it("follows cursors and returns all pages within the configured ceiling", async () => {
+    const calls: Array<Record<string, unknown>> = [];
+    const fake = {
+      databases: {
+        query: async (args: Record<string, unknown>) => {
+          calls.push(args);
+          if (!args.start_cursor) {
+            return { results: [{ object: "page", id: "one", properties: {} }], has_more: true, next_cursor: "next" };
+          }
+          return { results: [{ object: "page", id: "two", properties: {} }], has_more: false, next_cursor: null };
+        },
+      },
+    };
+    const result = await queryAllDatabasePages(fake as never, "database-id", { maxResults: 10 });
+    expect(result.pages.map((page) => page.id)).toEqual(["one", "two"]);
+    expect(result.truncated).toBe(false);
+    expect(calls).toHaveLength(2);
+    expect(calls[1].start_cursor).toBe("next");
+  });
+
+  it("marks a scan truncated when the result ceiling is reached", async () => {
+    const fake = {
+      databases: {
+        query: async () => ({
+          results: Array.from({ length: 1 }, (_, index) => ({ object: "page", id: String(index), properties: {} })),
+          has_more: true,
+          next_cursor: "next",
+        }),
+      },
+    };
+    const result = await queryAllDatabasePages(fake as never, "database-id", { maxResults: 1 });
+    expect(result.pages).toHaveLength(1);
+    expect(result.truncated).toBe(true);
   });
 });
