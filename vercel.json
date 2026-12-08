@@ -19,6 +19,5 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ],
-  "ignoreCommand": "if [ \"$VERCEL_GIT_COMMIT_REF\" = \"foundation/secure-operations-2026-12-08\" ]; then exit 0; else exit 1; fi"
+  ]
 }
