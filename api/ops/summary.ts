@@ -20,11 +20,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       id: p.id,
       url: p.url,
       name: readNotionText(props, "Name"),
-      status: textProperty(props, "Status"),
-      priority: textProperty(props, "Priority"),
-      automationState: textProperty(props, "Automation State"),
-      nextAction: textProperty(props, "Next Action"),
-      track: textProperty(props, "Recommended Track"),
+      status: readNotionText(props, "Status"),
+      priority: readNotionText(props, "Priority"),
+      automationState: readNotionText(props, "Automation State"),
+      nextAction: readNotionText(props, "Next Action"),
+      track: readNotionText(props, "Recommended Track"),
     };
   });
 
