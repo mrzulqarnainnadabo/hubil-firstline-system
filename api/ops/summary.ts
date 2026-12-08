@@ -38,7 +38,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       proposals: count((r) => r.status === "Proposal"),
       active: count((r) => r.status === "Active"),
       highPriority: count((r) => r.priority === "High"),
-      needsAttention: count((r) => r.automationState === "Needs review" || r.automationState === "Follow-up due"),
+      needsAttention: count((r) => ["Needs review", "Follow-up due", "Ready for human"].includes(r.automationState)),
       waiting: count((r) => r.automationState === "Waiting for reply"),
     },
     attention: rows
