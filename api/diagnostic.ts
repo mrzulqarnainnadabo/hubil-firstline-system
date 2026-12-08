@@ -7,26 +7,28 @@ import {
 } from "./lib/diagnostic.js";
 import { notifyFounderIfHigh } from "./lib/notify.js";
 
-export default async function handler(
-  req: VercelRequest,
-  res: VercelResponse,
-) {
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
   const bodySize = Buffer.byteLength(JSON.stringify(req.body ?? {}), "utf8");
-  if (bodySize > 32 * 1024) return res.status(413).json({ ok: false, error: "Diagnostic payload is too large" });
+  if (bodySize > 32 * 1024) {
+    return res.status(413).json({ ok: false, error: "Diagnostic payload is too large" });
+  }
 
   const parsed = DiagnosticSchema.safeParse(req.body);
-
   if (!parsed.success) {
     return res.status(400).json({
       ok: false,
       error: "Invalid diagnostic payload",
       details: parsed.error.flatten(),
     });
+  }
+
+  if (!process.env.NOTION_API_KEY || !process.env.NOTION_DATABASE_ID) {
+    return res.status(503).json({ ok: false, error: "Diagnostic intake is temporarily unavailable" });
   }
 
   const record: DiagnosticRecord = {
@@ -36,34 +38,27 @@ export default async function handler(
     submittedAt: parsed.data.submittedAt ?? new Date().toISOString(),
     receivedAt: new Date().toISOString(),
   };
-
-  if (!process.env.NOTION_API_KEY || !process.env.NOTION_DATABASE_ID) {
-    return res.status(503).json({ ok: false, error: "Diagnostic intake is temporarily unavailable" });
-  }
-
   const brief = generateBrief(record);
 
-  console.log(
-    JSON.stringify({
-      event: "firstline.diagnostic.received",
-      orgType: record.orgType,
-      dominantGap: record.dominantGap,
-      horizon: record.horizon,
-      role: record.role,
-      track: brief.track,
-      priority: brief.priority,
-      source: record.source,
-      submittedAt: record.submittedAt,
-    }),
-  );
+  console.log(JSON.stringify({
+    event: "firstline.diagnostic.received",
+    orgType: record.orgType,
+    dominantGap: record.dominantGap,
+    horizon: record.horizon,
+    role: record.role,
+    track: brief.track,
+    priority: brief.priority,
+    source: record.source,
+    submittedAt: record.submittedAt,
+  }));
 
-  let notionPage: { pageId: string; url: string } | null = null;
-
+  let notionPage: { pageId: string; url: string };
   try {
-    notionPage = await createNotionClientPage(record);
-    if (!notionPage) {
+    const created = await createNotionClientPage(record);
+    if (!created) {
       return res.status(503).json({ ok: false, error: "Diagnostic intake is not configured" });
     }
+    notionPage = created;
     console.log(JSON.stringify({
       event: "firstline.diagnostic.notion_created",
       pageId: notionPage.pageId,
@@ -77,3 +72,31 @@ export default async function handler(
     }));
     return res.status(502).json({ ok: false, error: "Diagnostic could not be saved. Please try again later." });
   }
+
+  try {
+    await notifyFounderIfHigh({
+      priority: brief.priority,
+      track: brief.track,
+      orgType: record.orgType,
+      fullName: record.fullName,
+      contact: record.contact,
+      orgName: record.orgName,
+      dominantGap: record.dominantGap,
+      notionUrl: notionPage.url,
+    });
+  } catch (err) {
+    console.error(JSON.stringify({
+      event: "firstline.notify.error",
+      message: err instanceof Error ? err.message : "Unknown notification error",
+    }));
+  }
+
+  return res.status(201).json({
+    ok: true,
+    message: "Diagnostic received. A Hubil specialist will review the brief and continue with you if there is a fit.",
+    reference: record.submittedAt,
+    track: brief.track,
+    priority: brief.priority,
+    notion: { created: true, pageId: notionPage.pageId },
+  });
+}
