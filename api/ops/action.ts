@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
-import { authorizeOperator } from "../lib/auth.js";
+import { authorizeOperator } from "../../server/firstline-api/auth.js";
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID;
 
