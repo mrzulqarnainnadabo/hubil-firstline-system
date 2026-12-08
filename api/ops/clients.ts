@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
-import { authorizeOperator } from "../lib/auth.js";
-import { queryAllDatabasePages, readNotionText, readNotionDate } from "../lib/notion.js";
+import { authorizeOperator } from "../../server/firstline-api/auth.js";
+import { queryAllDatabasePages, readNotionText, readNotionDate } from "../../server/firstline-api/notion.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") return res.status(405).json({ ok: false, error: "Method not allowed" });
