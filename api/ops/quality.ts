@@ -26,16 +26,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   for (const page of pages) {
     const props = page.properties as Record<string, any>;
     const name = readNotionText(props, "Name") || "Unnamed client";
-    const email = text(props, "Email");
-    const phone = text(props, "Phone") || text(props, "WhatsApp");
+    const email = readNotionText(props, "Email");
+    const phone = readNotionText(props, "Phone") || readNotionText(props, "WhatsApp");
     const key = normalize(email || phone);
     if (key) seen.set(key, [...(seen.get(key) ?? []), name]);
 
     const missing: string[] = [];
     if (!email && !phone) missing.push("contact channel");
-    if (!text(props, "Next Action")) missing.push("next action");
-    if (!text(props, "Priority")) missing.push("priority");
-    if (!text(props, "Automation State")) missing.push("automation state");
+    if (!readNotionText(props, "Next Action")) missing.push("next action");
+    if (!readNotionText(props, "Priority")) missing.push("priority");
+    if (!readNotionText(props, "Automation State")) missing.push("automation state");
     if (missing.length) issues.push({ type: "incomplete", name, missing, pageId: page.id, url: page.url });
   }
 
