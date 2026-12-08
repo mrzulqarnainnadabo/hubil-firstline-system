@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { VercelRequest } from "@vercel/node";
-import { authorizeCron, authorizeOperator } from "../api/lib/auth.js";
-import { DiagnosticSchema } from "../api/lib/diagnostic.js";
-import { chooseContactChannel, hasPermittedManualContact } from "../api/lib/outreach-safety.js";
-import { shouldSkipAutopilotState } from "../api/lib/autopilot-safety.js";
-import { queryAllDatabasePages, validateNotionDatabaseContract } from "../api/lib/notion.js";
+import { authorizeCron, authorizeOperator } from "../server/firstline-api/auth.js";
+import { DiagnosticSchema } from "../server/firstline-api/diagnostic.js";
+import { chooseContactChannel, hasPermittedManualContact } from "../server/firstline-api/outreach-safety.js";
+import { shouldSkipAutopilotState } from "../server/firstline-api/autopilot-safety.js";
+import { queryAllDatabasePages, validateNotionDatabaseContract } from "../server/firstline-api/notion.js";
 import healthHandler from "../api/health.js";
 
 function request(authorization?: string) {
