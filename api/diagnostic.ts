@@ -16,6 +16,9 @@ export default async function handler(
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
+  const bodySize = Buffer.byteLength(JSON.stringify(req.body ?? {}), "utf8");
+  if (bodySize > 32 * 1024) return res.status(413).json({ ok: false, error: "Diagnostic payload is too large" });
+
   const parsed = DiagnosticSchema.safeParse(req.body);
 
   if (!parsed.success) {
@@ -33,6 +36,10 @@ export default async function handler(
     submittedAt: parsed.data.submittedAt ?? new Date().toISOString(),
     receivedAt: new Date().toISOString(),
   };
+
+  if (!process.env.NOTION_API_KEY || !process.env.NOTION_DATABASE_ID) {
+    return res.status(503).json({ ok: false, error: "Diagnostic intake is temporarily unavailable" });
+  }
 
   const brief = generateBrief(record);
 
@@ -54,57 +61,19 @@ export default async function handler(
 
   try {
     notionPage = await createNotionClientPage(record);
-    if (notionPage) {
-      console.log(
-        JSON.stringify({
-          event: "firstline.diagnostic.notion_created",
-          pageId: notionPage.pageId,
-          url: notionPage.url,
-          track: brief.track,
-          status: "Briefed",
-        }),
-      );
+    if (!notionPage) {
+      return res.status(503).json({ ok: false, error: "Diagnostic intake is not configured" });
     }
-  } catch (err) {
-    console.error(
-      JSON.stringify({
-        event: "firstline.diagnostic.notion_error",
-        message: err instanceof Error ? err.message : String(err),
-        orgType: record.orgType,
-      }),
-    );
-  }
-
-  // High only — never blocks the client response
-  try {
-    await notifyFounderIfHigh({
-      priority: brief.priority,
+    console.log(JSON.stringify({
+      event: "firstline.diagnostic.notion_created",
+      pageId: notionPage.pageId,
       track: brief.track,
-      orgType: record.orgType,
-      fullName: record.fullName,
-      contact: record.contact,
-      orgName: record.orgName,
-      dominantGap: record.dominantGap,
-      notionUrl: notionPage?.url,
-    });
+      status: "Briefed",
+    }));
   } catch (err) {
-    console.error(
-      JSON.stringify({
-        event: "firstline.notify.error",
-        message: err instanceof Error ? err.message : String(err),
-      }),
-    );
+    console.error(JSON.stringify({
+      event: "firstline.diagnostic.notion_error",
+      message: err instanceof Error ? err.message : "Unknown Notion error",
+    }));
+    return res.status(502).json({ ok: false, error: "Diagnostic could not be saved. Please try again later." });
   }
-
-  return res.status(201).json({
-    ok: true,
-    message:
-      "Diagnostic received. A Hubil specialist will review the brief and continue with you if there is a fit.",
-    reference: record.submittedAt,
-    track: brief.track,
-    priority: brief.priority,
-    notion: notionPage
-      ? { created: true, pageId: notionPage.pageId }
-      : { created: false },
-  });
-}
