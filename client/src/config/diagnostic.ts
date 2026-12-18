@@ -1,7 +1,7 @@
 /**
  * FirstLine Diagnostic — Dual-track prospect model
  * --------------------------------------------------------------------------
- * One public diagnostic for institutions and serious brands.
+ * One public diagnostic for businesses and individual professionals.
  * Maps to Hubil Clients Notion database.
  * Database: https://www.notion.so/86a2b54bbdf247b2831923cb6590aa82
  */
