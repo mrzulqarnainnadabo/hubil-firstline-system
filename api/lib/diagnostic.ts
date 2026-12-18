@@ -124,6 +124,7 @@ export function generateBrief(record: DiagnosticRecord): {
   const influencingRole = /strongly influence/i.test(record.role);
   const readyNow = /ready to discuss a project now/i.test(record.readiness);
   const researching = /researching for later/i.test(record.readiness);
+  const urgent = /few months/i.test(record.horizon);
 
   // Priority reflects stated buying readiness and decision access, never timing alone.
   let priority: "High" | "Medium" | "Watch" = "Watch";
