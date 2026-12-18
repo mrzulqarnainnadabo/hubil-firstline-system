@@ -14,6 +14,7 @@ export type DiagnosticResponse = {
   dominantGap: string;
   scale: string;
   horizon: string;
+  readiness: string;
   role: string;
   fullName: string;
   contact: string;
@@ -29,6 +30,7 @@ export const emptyDiagnosticResponse: DiagnosticResponse = {
   dominantGap: "",
   scale: "",
   horizon: "",
+  readiness: "",
   role: "",
   fullName: "",
   contact: "",
@@ -49,6 +51,7 @@ export const diagnosticQuestions = {
       "A company or organisation with a team",
       "A brand or business I’m growing",
       "A community, youth, or civic programme",
+      "A professional, creator, consultant, or public personality",
       "Something else",
     ],
   },
@@ -101,6 +104,17 @@ export const diagnosticQuestions = {
       "I strongly influence the decisions",
       "I help carry out the work",
       "I’m exploring for someone else",
+    ],
+  },
+  readiness: {
+    record: "06",
+    eyebrow: "Buying readiness",
+    title: "If we identify a useful next step, where are you right now?",
+    helper: "This helps us respond appropriately. Your timeline is separate from whether you are ready to commission work.",
+    options: [
+      "I am ready to discuss a project now",
+      "I am exploring possible solutions",
+      "I am researching for later",
     ],
   },
 } as const;
