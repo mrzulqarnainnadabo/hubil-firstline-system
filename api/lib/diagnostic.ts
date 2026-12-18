@@ -10,7 +10,7 @@ export const DiagnosticSchema = z.object({
   dominantGap: z.string().min(1),
   scale: z.string().min(1),
   horizon: z.string().min(1),
-  readiness: z.string().min(1).optional().default("I am exploring possible solutions"),
+  readiness: z.string().min(1).optional().default("Not yet confirmed"),
   role: z.string().min(1),
   fullName: z.string().min(1).max(120),
   contact: z.string().min(5).max(120),
@@ -103,6 +103,7 @@ const READINESS_TO_NOTION: Record<string, string> = {
   "I am ready to discuss a project now": "Ready now",
   "I am exploring possible solutions": "Exploring",
   "I am researching for later": "Just researching",
+  "Not yet confirmed": "Not yet confirmed",
 };
 
 export function generateBrief(record: DiagnosticRecord): {
@@ -123,13 +124,13 @@ export function generateBrief(record: DiagnosticRecord): {
   const decisionMaker = /final decisions/i.test(record.role);
   const influencingRole = /strongly influence/i.test(record.role);
   const readyNow = /ready to discuss a project now/i.test(record.readiness);
-  const researching = /researching for later/i.test(record.readiness);
+  const exploring = /exploring possible solutions/i.test(record.readiness);
   const urgent = /few months/i.test(record.horizon);
 
   // Priority reflects stated buying readiness and decision access, never timing alone.
   let priority: "High" | "Medium" | "Watch" = "Watch";
   if (decisionMaker && readyNow) priority = "High";
-  else if ((decisionMaker || influencingRole) && !researching) priority = "Medium";
+  else if ((decisionMaker || influencingRole) && exploring) priority = "Medium";
 
   let firstMove = "Short discovery to lock primary gap and first install.";
   if (track === "Personal visibility & opportunity profile")
