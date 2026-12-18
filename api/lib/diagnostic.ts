@@ -65,7 +65,6 @@ const ORG_TYPE_TO_NOTION: Record<string, string> = {
   "A government or public institution": "Government / public institution",
   "A company or organisation with a team": "Company / organisation",
   "A brand or business I'm growing": "Brand / business",
-  "A brand or business I'm growing": "Brand / business",
   "A community, youth, or civic programme": "Community / civic programme",
   "A professional, creator, consultant, or public personality": "Individual / professional",
   "Something else": "Other",
@@ -95,7 +94,6 @@ const ROLE_TO_NOTION: Record<string, string> = {
   "I make the final decisions": "Final decisions",
   "I strongly influence the decisions": "Strongly influences",
   "I help carry out the work": "Carries out the work",
-  "I'm exploring for someone else": "Exploring for someone else",
   "I'm exploring for someone else": "Exploring for someone else",
 };
 
@@ -271,7 +269,6 @@ export async function createNotionClientPage(
   const legacyType: Record<string, string> = {
     "A government or public institution": "Other",
     "A company or organisation with a team": "Services",
-    "A brand or business I'm growing": "Other",
     "A brand or business I'm growing": "Other",
     "A community, youth, or civic programme": "Other",
     "A professional, creator, consultant, or public personality": "Other",
