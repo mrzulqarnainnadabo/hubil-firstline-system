@@ -1,8 +1,8 @@
 # FirstLine — Hubil Group Business Presence System
 
-> A high-status, mobile-first business presence diagnostic for serious Nigerian brands.
+> A mobile-first diagnostic for growing businesses and individual professionals.
 
-**FirstLine Business Presence Diagnostic** is a polished front-line assessment experience designed to help Hubil Group qualify businesses before proposing a customer-facing presence system. Rather than operating as a generic lead form, it collects a focused diagnostic record of the business context, customer access, operational friction, readiness, and contact details.
+**FirstLine Business Presence Diagnostic** is a polished front-line assessment experience designed to help Hubil Group qualify businesses before proposing a customer-facing presence system. Rather than operating as a generic lead form, it collects the audience type, dominant friction, scale, time horizon, decision role, explicitly stated buying readiness, intended outcome and contact details. Customer access channels are confirmed during discovery, not assumed from this form.
 
 [![CI](https://github.com/mrzulqarnainnadabo/hubil-firstline-system/actions/workflows/ci.yml/badge.svg)](https://github.com/mrzulqarnainnadabo/hubil-firstline-system/actions/workflows/ci.yml)
 
