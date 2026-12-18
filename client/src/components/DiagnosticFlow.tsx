@@ -115,10 +115,8 @@ export function DiagnosticFlow({ whatsappUrl, onComplete }: DiagnosticFlowProps)
       setCompleted(completedResponse);
       setSubmitted(true);
     } catch (err) {
-      console.warn("Diagnostic API unavailable, completing locally:", err);
-      onComplete?.(completedResponse);
-      setCompleted(completedResponse);
-      setSubmitted(true);
+      console.error("FirstLine diagnostic submission failed:", err);
+      setError("We could not save your diagnostic just now. Your answers are still on this screen. Please try again or contact Hubil directly.");
     } finally {
       setIsSubmitting(false);
     }
