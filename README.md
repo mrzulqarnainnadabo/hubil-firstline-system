@@ -8,7 +8,7 @@
 
 ## Purpose
 
-The system is built for business owners who want to look established, stay reachable, and create a more intentional customer journey. It supports growing businesses and individual professionals, creators, consultants, speakers and public personalities who need a clearer digital presence and a credible destination for links shared through social profiles, applications, proposals and introductions.
+The system is built for business owners who want to look established, stay reachable, and create a more intentional customer journey. It supports growing businesses and individual professionals, creators, influencers, consultants, speakers and public personalities who need a clearer digital presence and a credible destination for links shared through social profiles, applications, proposals and introductions.
 
 | Capability | What it provides |
 | --- | --- |
