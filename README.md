@@ -1,4 +1,4 @@
-# FirstLine — Hubil Group Business Presence System
+# FirstLine — Hubil Group Business & Personal Visibility System
 
 > A mobile-first diagnostic for growing businesses and individual professionals.
 
@@ -15,7 +15,7 @@ The system is built for business owners who want to look established, stay reach
 | **Diagnostic-first entry** | An eight-step assessment that separates audience type, business friction, timing, decision role and stated buying readiness before contact becomes the primary route. |
 | **Premium mobile experience** | Responsive, fast-loading editorial interface built around the screens customers use most. |
 | **Structured prospect record** | Typed schema mapped to the live **Hubil Clients** Notion database. |
-| **Live submission endpoint** | `POST /api/diagnostic` validates, logs, and optionally creates a Notion lead. |
+| **Submission endpoint** | `POST /api/diagnostic` validates and creates a Notion prospect record; it returns an error rather than a false success if the workspace write fails. |
 | **Operational contact routes** | Secondary WhatsApp, phone, and email support in a clear FirstLine operational panel. |
 | **Easy client adaptation** | Central configuration files for brand details, imagery, messaging, and contact routes. |
 
@@ -118,7 +118,7 @@ NOTION_API_KEY=secret_...
 NOTION_DATABASE_ID=86a2b54bbdf247b2831923cb6590aa82
 ```
 
-Without these variables the API still accepts diagnostics and logs them; Notion writes are skipped.
+Without these variables the API returns a save error and the form does not show success. Configure and verify the Notion integration before accepting live submissions.
 
 ## Brand stewardship
 
