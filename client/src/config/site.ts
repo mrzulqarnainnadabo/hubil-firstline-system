@@ -23,7 +23,7 @@ export const SITE = {
     "We build practical digital and operating systems for businesses and professionals. Strategy, presentation and delivery are connected — not treated as separate problems.",
 
   whoThisIsFor:
-    "Growing businesses, independent professionals, consultants, creators, speakers and public personalities who need a clearer digital presence, a credible link destination or better systems behind their work.",
+    "Growing businesses, independent professionals, consultants, creators, influencers, speakers and public personalities who need a clearer digital presence, a credible link destination or better systems behind their work.",
 
   valuePillars: [
     {
@@ -55,7 +55,7 @@ export const SITE = {
     {
       code: "02",
       name: "Personal visibility & opportunity profile",
-      bestFor: "Independent professionals, creators, consultants, speakers and public personalities who need one credible destination for their work and links.",
+      bestFor: "Independent professionals, creators, influencers, consultants, speakers and public personalities who need one credible destination for their work and links.",
       solves: "Scattered social links, unclear positioning, hard-to-verify experience and missed opportunities because people cannot quickly understand or contact you.",
       includes: [
         "Positioning and professional profile structure",
