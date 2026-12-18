@@ -157,11 +157,31 @@ export function generateBrief(record: DiagnosticRecord): {
   const name = record.fullName.split(" ")[0] || record.fullName;
   const outcome = record.statedOutcome.slice(0, 200);
   const ell = record.statedOutcome.length > 200 ? "…" : "";
+  const gap = record.dominantGap.toLowerCase();
+  const discoveryQuestion = gap.includes("delivery")
+    ? "where work most often slows down, how tasks are handed over, and what 'on time and to standard' means in practice"
+    : gap.includes("being seen")
+      ? "which audience you most want to reach, where people currently discover you, and what they need to see before trusting you"
+      : gap.includes("people") || gap.includes("coordination")
+        ? "how responsibilities, information and decisions currently move between people"
+        : gap.includes("data") || gap.includes("digital")
+          ? "which tools and data you currently use, and which task is still manual or unreliable"
+          : gap.includes("access")
+            ? "which partner or institution you need to reach and what value you want to offer them"
+            : "what the problem looks like in a normal working week and what you have already tried";
+  const businessName = record.orgName?.trim() || "your organisation";
+  const evidenceUrl =
+    personalProfile || track.includes("Brand")
+      ? "https://zulqarnain-nadabo.vercel.app"
+      : track.includes("Delivery") || track.includes("operating") || track.includes("Coordination")
+        ? "https://mmb-group-digital-architecture.vercel.app"
+        : "https://zulqarnain-nadabo.vercel.app";
+  const evidenceLine = `A short example of my work: ${evidenceUrl}`;
   const draftMessage = personalProfile
-    ? `Hello ${name},\n\nThank you for sharing what you want to build over the next year. From your answers, visibility and credibility appear important, but I would like to understand the opportunities you want your profile to support — clients, partnerships, speaking, applications, media, or something else.\n\nIf useful, we can review your current public links and work, then identify the smallest practical improvement. No assumptions or package until we understand what you need.\n\nHubil Group`
+    ? `Hello ${name},\n\nI reviewed your FirstLine response about the professional profile you want to build. Visibility and credibility appear important, but I would like to understand which opportunities you want the profile to support — clients, partnerships, speaking, applications, media, employment, or something else.\n\nIf useful, we can review your current public links and strongest work, then identify the smallest practical improvement. No assumptions or package until we understand what you need.\n\n${evidenceLine}\n\nHubil Group`
     : institutional
-    ? `Dear ${name},\n\nThank you for completing the FirstLine diagnostic. We have reviewed your answers.\n\nYou described the main focus for the next 12 months as: "${outcome}${ell}"\n\nThe primary friction appears to sit around: ${record.dominantGap.toLowerCase()}.\n\nIf useful, we can hold a short discovery call to map a practical next system — without obligation. Reply here or on WhatsApp when you are ready.\n\nRegards,\nHubil Group\nAmbassador Zulqarnain Yusuf Nadabo`
-    : `Hello ${name},\n\nThank you for completing the FirstLine diagnostic. Your answers are with us.\n\nMain 12-month aim: "${outcome}${ell}"\n\nWhere it feels hardest: ${record.dominantGap.toLowerCase()}.\n\nWe can do a short discovery to clarify the right next step — no pitch, no prices until fit is clear. Reply when you are ready.\n\nHubil Group`;
+      ? `Dear ${name},\n\nI reviewed your FirstLine response for ${businessName}. You described the main focus for the next 12 months as: "${outcome}${ell}".\n\nThe primary friction appears to sit around: ${gap}. Before recommending a system, I would like to understand ${discoveryQuestion}.\n\nIf useful, we can hold a short discovery call to map a practical next step — without obligation or a premature quotation.\n\n${evidenceLine}\n\nRegards,\nHubil Group`
+      : `Hello ${name},\n\nI reviewed your FirstLine response for ${businessName}. You described the main aim as: "${outcome}${ell}" and identified ${gap} as the main friction.\n\nBefore recommending a solution, I would like to understand ${discoveryQuestion}.\n\nIf you are open, let's have a short 15-minute discovery conversation. No package or price until we confirm fit.\n\n${evidenceLine}\n\nHubil Group`;
 
   const briefText = [
     "=== FIRSTLINE RULES-BASED DIAGNOSTIC BRIEF (draft-only; human review required) ===",
