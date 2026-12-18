@@ -66,7 +66,7 @@ const ORG_TYPE_TO_NOTION: Record<string, string> = {
   "A company or organisation with a team": "Company / organisation",
   "A brand or business I'm growing": "Brand / business",
   "A community, youth, or civic programme": "Community / civic programme",
-  "A professional, creator, consultant, or public personality": "Individual / professional",
+  "A professional, creator, influencer, consultant, speaker, or public personality": "Individual / professional",
   "Something else": "Other",
 };
 
@@ -111,7 +111,7 @@ export function generateBrief(record: DiagnosticRecord): {
   draftMessage: string;
   priority: "High" | "Medium" | "Watch";
 } {
-  const personalProfile = /professional|creator|consultant|public personality/i.test(record.orgType);
+  const personalProfile = /professional|creator|influencer|consultant|speaker|public personality/i.test(record.orgType);
   const track = personalProfile && /being seen|trusted|taken seriously/i.test(record.dominantGap)
     ? "Personal visibility & opportunity profile"
     : mapLookup(GAP_TO_TRACK, record.dominantGap) ?? "Short strategy check first";
