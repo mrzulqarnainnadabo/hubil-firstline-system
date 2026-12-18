@@ -51,7 +51,7 @@ export const diagnosticQuestions = {
       "A company or organisation with a team",
       "A brand or business I’m growing",
       "A community, youth, or civic programme",
-      "A professional, creator, consultant, or public personality",
+      "A professional, creator, influencer, consultant, speaker, or public personality",
       "Something else",
     ],
   },
