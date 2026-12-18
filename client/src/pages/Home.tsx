@@ -150,7 +150,7 @@ export default function Home() {
                 <div className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-[#F5B8BB]">
                   <span className="inline-flex items-center gap-2">
                     <span className="status-dot h-2 w-2 rounded-full bg-[#E14C53]" />{" "}
-                    Institutional & brand systems
+                    Business, personal & institutional systems
                   </span>
                   <span className="h-3 w-px bg-white/25" />
                   <span>FL–01 diagnostic</span>
@@ -184,7 +184,7 @@ export default function Home() {
               </div>
               <div className="mt-12 grid max-w-[680px] gap-4 border-t border-white/15 pt-5 sm:grid-cols-3 sm:gap-5 lg:mt-8">
                 <div className="flex items-center gap-3">
-                  <span className="font-display text-3xl text-[#E14C53]">07</span>
+                  <span className="font-display text-3xl text-[#E14C53]">08</span>
                   <p className="text-xs font-semibold leading-5 text-slate-300">
                     Short questions. Honest answers.
                   </p>
@@ -262,10 +262,7 @@ export default function Home() {
                 </h2>
               </div>
               <p className="max-w-md text-base leading-7 text-[#526174] lg:justify-self-end">
-                Seven short steps. We learn what you are building, where work is
-                hardest, and when you need progress. A structured brief is
-                generated for Hubil — then a human continues with you if there is
-                fit.
+                Eight short steps. We learn who you are building for, what you want to improve, where the friction sits, and whether you are ready to act. A structured brief is prepared for Hubil review — then a human continues with you if there is fit.
               </p>
             </div>
             <div className="mt-12">
