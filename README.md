@@ -28,7 +28,7 @@ For Hubil Group and FirstLine enquiries, use **+234 803 698 4766** on WhatsApp: 
 ```text
 client/
   src/
-    components/DiagnosticFlow.tsx  # Five-step diagnostic + API submit
+    components/DiagnosticFlow.tsx  # eight-step diagnostic + API submit
     config/site.ts                 # Hubil/FirstLine identity and contact details
     config/diagnostic.ts           # Data model + live Notion property map
     pages/Home.tsx                 # Landing experience
