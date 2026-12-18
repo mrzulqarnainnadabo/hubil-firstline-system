@@ -28,7 +28,7 @@ For Hubil Group and FirstLine enquiries, use **+234 803 698 4766** on WhatsApp: 
 ```text
 client/
   src/
-    components/DiagnosticFlow.tsx  # eight-step diagnostic + API submit
+    components/DiagnosticFlow.tsx  # Eight-step diagnostic + API submit
     config/site.ts                 # Hubil/FirstLine identity and contact details
     config/diagnostic.ts           # Data model + live Notion property map
     pages/Home.tsx                 # Landing experience
@@ -69,7 +69,7 @@ pnpm start
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check; reports whether Notion is configured |
-| `POST` | `/api/diagnostic` | Submit a completed diagnostic (creates Hubil Clients page when configured) |
+| `POST` | `/api/diagnostic` | Submit a completed diagnostic; success is returned only after the Hubil Clients page is saved |
 
 ## Deploy on Vercel (recommended)
 
