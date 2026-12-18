@@ -198,7 +198,7 @@ export function DiagnosticFlow({ whatsappUrl, onComplete }: DiagnosticFlowProps)
             FirstLine diagnostic · FL–01
           </p>
           <p className="mt-1 text-sm font-bold text-[#0D2037]">
-            Institutions & serious brands — clarity before action
+            Businesses & professionals — clarity before action
           </p>
         </div>
         <div className="border-t border-[#D8D4CC] px-5 py-4 sm:border-l sm:border-t-0 sm:px-8">
