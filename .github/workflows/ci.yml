@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
+        with:
+          version: 10.4.1
 
       - uses: actions/setup-node@v4
         with:
@@ -20,14 +22,7 @@ jobs:
           cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
-
-      - name: Capture regenerated lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: firstline-pnpm-lockfile
-          path: pnpm-lock.yaml
-          if-no-files-found: error
+        run: pnpm install --frozen-lockfile
 
       - name: Typecheck
         run: pnpm check
