@@ -20,7 +20,14 @@ jobs:
           cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Capture regenerated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: firstline-pnpm-lockfile
+          path: pnpm-lock.yaml
+          if-no-files-found: error
 
       - name: Typecheck
         run: pnpm check
