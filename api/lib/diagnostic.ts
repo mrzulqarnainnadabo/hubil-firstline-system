@@ -237,7 +237,7 @@ export async function createNotionClientPage(
   if (!apiKey || !databaseId) return null;
 
   const notion = new Client({ auth: apiKey });
-  const { track, briefText, priority } = generateBrief(record);
+  const { track, briefText, firstMove, priority } = generateBrief(record);
   const titleName =
     record.orgName?.trim() ||
     `${record.fullName} — ${record.orgType.slice(0, 40)}`;
@@ -249,6 +249,8 @@ export async function createNotionClientPage(
     "Contact Person": rt(record.fullName),
     "Diagnostic Source": sel("FirstLine Diagnostic"),
     Status: sel("Briefed"),
+    "Automation State": sel("Needs review"),
+    "Next Action": rt(firstMove),
     Source: sel("Direct"),
     Package: sel("Not Yet Decided"),
     "Raw Diagnostic Notes": rt(briefText),
