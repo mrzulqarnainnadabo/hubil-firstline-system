@@ -120,6 +120,27 @@ export const SITE = {
     },
   ] as const,
 
+  evidence: [
+    {
+      title: "Professional portfolio",
+      label: "Personal visibility example",
+      copy: "A live profile bringing professional positioning, selected work and evidence into one destination.",
+      href: "https://zulqarnain-nadabo.vercel.app",
+    },
+    {
+      title: "Admissions & learning operations portal",
+      label: "Production portal",
+      copy: "A public programme and registration experience connected to staff-side screening and class operations.",
+      href: "https://mmb-group-digital-architecture.vercel.app",
+    },
+    {
+      title: "FirstLine diagnostic",
+      label: "Hubil system",
+      copy: "A structured intake experience with rules-based briefs and human review. Production Notion-write acceptance is still being verified.",
+      href: "https://hubil-firstline-system-ns1d.vercel.app",
+    },
+  ] as const,
+
   howWeWork: [
     "Short diagnostic — honest answers, under a few minutes.",
     "Internal brief generated and reviewed by Hubil.",
@@ -129,7 +150,7 @@ export const SITE = {
   ] as const,
 
   whyHubil:
-    "Hubil Group connects digital presentation with the systems behind it. Our work includes a live business intake diagnostic, a production admissions and learning operations portal, and public-facing digital experiences. Each example is presented with its actual status; we do not claim outcomes we have not measured.",
+    "Hubil Group connects digital presentation with the systems behind it. Our work includes a deployed business intake diagnostic (with production Notion-write acceptance still being verified), a production admissions and learning operations portal, and public-facing digital experiences. Each example is presented with its actual status; we do not claim outcomes we have not measured.",
 
   primaryWhatsApp: "2348036984766",
   primaryWhatsAppDisplay: "+234 803 698 4766",
