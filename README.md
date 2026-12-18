@@ -8,11 +8,11 @@
 
 ## Purpose
 
-The system is built for business owners who want to look established, stay reachable, and create a more intentional customer journey. It is suitable for fashion, food and hospitality, trade and retail, professional services, and other growing Nigerian brands.
+The system is built for business owners who want to look established, stay reachable, and create a more intentional customer journey. It supports growing businesses and individual professionals, creators, consultants, speakers and public personalities who need a clearer digital presence and a credible destination for links shared through social profiles, applications, proposals and introductions.
 
 | Capability | What it provides |
 | --- | --- |
-| **Diagnostic-first entry** | A five-step assessment that qualifies fit before contact becomes the primary route. |
+| **Diagnostic-first entry** | An eight-step assessment that separates audience type, business friction, timing, decision role and stated buying readiness before contact becomes the primary route. |
 | **Premium mobile experience** | Responsive, fast-loading editorial interface built around the screens customers use most. |
 | **Structured prospect record** | Typed schema mapped to the live **Hubil Clients** Notion database. |
 | **Live submission endpoint** | `POST /api/diagnostic` validates, logs, and optionally creates a Notion lead. |
@@ -98,13 +98,14 @@ https://www.notion.so/86a2b54bbdf247b2831923cb6590aa82
 | --- | --- |
 | Business name | **Name** (title) |
 | Contact name | **Contact Person** |
-| WhatsApp number | **Phone** + **WhatsApp** |
+| Best contact, if it is a phone number | **Phone** + **WhatsApp** |
+| Best contact, if it is an email address | **Email** only |
 | Business type | **Business Type** (normalized) |
-| Customer access | **Customer Channels** |
+| Customer access | Not collected by the current diagnostic; confirm during discovery |
 | Frustration | **Biggest Frustration** |
-| Readiness | **Readiness** |
+| Stated buying readiness | **Readiness** (asked explicitly; never inferred from timing) |
 | — | **Diagnostic Source** = FirstLine Diagnostic |
-| — | **Status** = Lead |
+| — | **Status** = Briefed (requires human review before outreach) |
 
 ### Enable on your host
 
