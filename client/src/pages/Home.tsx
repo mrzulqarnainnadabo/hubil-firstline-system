@@ -150,7 +150,7 @@ export default function Home() {
                 <div className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-[#F5B8BB]">
                   <span className="inline-flex items-center gap-2">
                     <span className="status-dot h-2 w-2 rounded-full bg-[#E14C53]" />{" "}
-                    Institutional & brand systems
+                    Business, personal & institutional systems
                   </span>
                   <span className="h-3 w-px bg-white/25" />
                   <span>FL–01 diagnostic</span>
@@ -184,7 +184,7 @@ export default function Home() {
               </div>
               <div className="mt-12 grid max-w-[680px] gap-4 border-t border-white/15 pt-5 sm:grid-cols-3 sm:gap-5 lg:mt-8">
                 <div className="flex items-center gap-3">
-                  <span className="font-display text-3xl text-[#E14C53]">07</span>
+                  <span className="font-display text-3xl text-[#E14C53]">08</span>
                   <p className="text-xs font-semibold leading-5 text-slate-300">
                     Short questions. Honest answers.
                   </p>
@@ -262,10 +262,7 @@ export default function Home() {
                 </h2>
               </div>
               <p className="max-w-md text-base leading-7 text-[#526174] lg:justify-self-end">
-                Seven short steps. We learn what you are building, where work is
-                hardest, and when you need progress. A structured brief is
-                generated for Hubil — then a human continues with you if there is
-                fit.
+                Eight short steps. We learn who you are building for, what you want to improve, where the friction sits, and whether you are ready to act. A structured brief is prepared for Hubil review — then a human continues with you if there is fit.
               </p>
             </div>
             <div className="mt-12">
@@ -336,6 +333,31 @@ export default function Home() {
                     </ul>
                   </div>
                 </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#F8F6F1] py-16 sm:py-20">
+          <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
+            <SignalLabel>Selected work & working demonstrations</SignalLabel>
+            <h2 className="font-display max-w-3xl text-3xl leading-[1.05] tracking-[-0.04em] text-[#0D2037] sm:text-5xl">
+              See the work. Understand what it does.
+            </h2>
+            <p className="mt-5 max-w-2xl text-sm leading-6 text-[#526174]">
+              These public examples show the kind of digital experiences and systems we build. They demonstrate capability, not guaranteed commercial outcomes.
+            </p>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {SITE.evidence.map((item, index) => (
+                <a key={item.title} href={item.href} target="_blank" rel="noreferrer"
+                  className="group flex min-h-[220px] flex-col border border-[#D8D4CC] bg-white p-6 transition-colors hover:border-[#B8121C]">
+                  <span className="text-[0.6rem] font-extrabold uppercase tracking-[0.16em] text-[#B8121C]">{item.label}</span>
+                  <h3 className="mt-5 font-display text-2xl leading-tight tracking-[-0.03em] text-[#0D2037]">{item.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-[#526174]">{item.copy}</p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-6 text-xs font-extrabold text-[#0D2037] group-hover:text-[#B8121C]">
+                    Open example <ArrowUpRight size={15} />
+                  </span>
+                </a>
               ))}
             </div>
           </div>

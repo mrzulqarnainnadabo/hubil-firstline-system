@@ -1,38 +1,38 @@
 /**
  * Hubil FirstLine — positioning & contact
  * --------------------------------------------------------------------------
- * Dual-track diagnostic front door: institutions and serious brands.
+ * Diagnostic front door for businesses and individual professionals.
  * Outcomes only. No prices on this surface.
  */
 
 export const SITE = {
   companyName: "Hubil Group",
   systemName: "FirstLine",
-  systemDescriptor: "Institutional & Brand Systems Diagnostic",
+  systemDescriptor: "Business & Personal Visibility Systems",
   managingDirector: "Ambassador Zulqarnain Yusuf Nadabo",
   taglineBrand: "Strategy. Structure. Growth.",
 
-  eyebrow: "For institutions and serious brands that need clarity before action",
+  eyebrow: "For growing businesses and professionals who need to be found, trusted and understood",
   headline: "See the friction clearly. Then install the right system.",
   tagline:
-    "FirstLine is a short diagnostic that maps where work is hardest — visibility, delivery, coordination, digital tools, or access — and points to the practical next step. We continue the conversation with context already in hand.",
+    "FirstLine helps businesses and individuals clarify what is holding back their visibility, customer experience or operations — then identifies a practical next step. Whether you need a better business presence or a credible professional profile, the first conversation starts with context.",
   availabilityNote:
     "Diagnostic first · Human review · Discovery only when there is fit",
 
   corePromise:
-    "We build systems and create value — we do not just give advice. The same discipline used for institutional and civic operating systems is applied to your organisation or brand.",
+    "We build practical digital and operating systems for businesses and professionals. Strategy, presentation and delivery are connected — not treated as separate problems.",
 
   whoThisIsFor:
-    "Government and public institutions, structured companies, development programmes, serious brands, and growing businesses that need operating clarity — not another slide deck.",
+    "Growing businesses, independent professionals, consultants, creators, influencers, speakers and public personalities who need a clearer digital presence, a credible link destination or better systems behind their work.",
 
   valuePillars: [
     {
       title: "Clear diagnosis first",
-      copy: "Short, plain-English questions. No judgment. A usable internal brief for Hubil so the first human reply is already informed.",
+      copy: "Short, plain-English questions for business owners and individuals. A rules-based internal brief helps Hubil prepare a relevant human response.",
     },
     {
       title: "Systems, not noise",
-      copy: "Brand & reputation, delivery, operating systems, practical AI, access & partnerships, community systems — matched to the dominant gap.",
+      copy: "Business websites and catalogues, personal visibility profiles, enquiry workflows, operating systems and practical AI — matched to the actual need.",
     },
     {
       title: "Speed of thoughtful response",
@@ -54,6 +54,17 @@ export const SITE = {
     },
     {
       code: "02",
+      name: "Personal visibility & opportunity profile",
+      bestFor: "Independent professionals, creators, influencers, consultants, speakers and public personalities who need one credible destination for their work and links.",
+      solves: "Scattered social links, unclear positioning, hard-to-verify experience and missed opportunities because people cannot quickly understand or contact you.",
+      includes: [
+        "Positioning and professional profile structure",
+        "Selected work, credentials and proof presented clearly",
+        "A mobile-first personal page with social, enquiry and opportunity links",
+      ],
+    },
+    {
+      code: "03",
       name: "Delivery & operating system",
       bestFor: "When work does not finish on time or to standard.",
       solves: "Missed deadlines, unclear ownership, weak handover.",
@@ -64,7 +75,7 @@ export const SITE = {
       ],
     },
     {
-      code: "03",
+      code: "04",
       name: "Coordination & institutional systems",
       bestFor: "When teams, departments, or partners do not align.",
       solves: "Fragmented information, approval bottlenecks, weak cross-unit flow.",
@@ -75,7 +86,7 @@ export const SITE = {
       ],
     },
     {
-      code: "04",
+      code: "05",
       name: "Practical AI & digital",
       bestFor: "When data, tools, or AI are underused or chaotic.",
       solves: "Scattered tools, no digital backbone, missed leverage from AI.",
@@ -86,7 +97,7 @@ export const SITE = {
       ],
     },
     {
-      code: "05",
+      code: "06",
       name: "Access & partnerships",
       bestFor: "When the right institutions or partners are hard to reach.",
       solves: "Closed doors, weak institutional relations, unclear approach.",
@@ -97,7 +108,7 @@ export const SITE = {
       ],
     },
     {
-      code: "06",
+      code: "07",
       name: "Community systems",
       bestFor: "Youth, civic, and community programmes that need real structure.",
       solves: "Ad-hoc programmes, weak signal, no durable operating layer.",
@@ -106,6 +117,27 @@ export const SITE = {
         "Civic signal and capacity design",
         "Programme delivery structure",
       ],
+    },
+  ] as const,
+
+  evidence: [
+    {
+      title: "Professional portfolio",
+      label: "Personal visibility example",
+      copy: "A live profile bringing professional positioning, selected work and evidence into one destination.",
+      href: "https://zulqarnain-nadabo.vercel.app",
+    },
+    {
+      title: "Admissions & learning operations portal",
+      label: "Production portal",
+      copy: "A public programme and registration experience connected to staff-side screening and class operations.",
+      href: "https://mmb-group-digital-architecture.vercel.app",
+    },
+    {
+      title: "FirstLine diagnostic",
+      label: "Hubil system",
+      copy: "A structured intake experience with rules-based briefs and human review. Production Notion-write acceptance is still being verified.",
+      href: "https://hubil-firstline-system-ns1d.vercel.app",
     },
   ] as const,
 
@@ -118,7 +150,7 @@ export const SITE = {
   ] as const,
 
   whyHubil:
-    "Hubil Group designs real operating systems — strategy, structure, growth. Proof includes institutional and civic systems work (ISEYC-related Digital Operations Centre, Civic Signal, programme architecture). We install what lasts.",
+    "Hubil Group connects digital presentation with the systems behind it. Our work includes a deployed business intake diagnostic (with production Notion-write acceptance still being verified), a production admissions and learning operations portal, and public-facing digital experiences. Each example is presented with its actual status; we do not claim outcomes we have not measured.",
 
   primaryWhatsApp: "2348036984766",
   primaryWhatsAppDisplay: "+234 803 698 4766",
@@ -152,6 +184,7 @@ export function buildWhatsAppContinueUrl(payload: {
   dominantGap: string;
   horizon: string;
   role: string;
+  readiness: string;
   contact: string;
 }): string {
   const lines = [
@@ -163,6 +196,7 @@ export function buildWhatsAppContinueUrl(payload: {
     `Where it feels hardest: ${payload.dominantGap}`,
     `Horizon: ${payload.horizon}`,
     `Role: ${payload.role}`,
+    `Readiness: ${payload.readiness}`,
     `Contact: ${payload.contact}`,
     "",
     "Please review and tell me the practical next step.",

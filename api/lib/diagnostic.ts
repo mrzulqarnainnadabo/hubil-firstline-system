@@ -10,6 +10,7 @@ export const DiagnosticSchema = z.object({
   dominantGap: z.string().min(1),
   scale: z.string().min(1),
   horizon: z.string().min(1),
+  readiness: z.string().min(1).optional().default("Not yet confirmed"),
   role: z.string().min(1),
   fullName: z.string().min(1).max(120),
   contact: z.string().min(5).max(120),
@@ -64,8 +65,8 @@ const ORG_TYPE_TO_NOTION: Record<string, string> = {
   "A government or public institution": "Government / public institution",
   "A company or organisation with a team": "Company / organisation",
   "A brand or business I'm growing": "Brand / business",
-  "A brand or business I'm growing": "Brand / business",
   "A community, youth, or civic programme": "Community / civic programme",
+  "A professional, creator, influencer, consultant, speaker, or public personality": "Individual / professional",
   "Something else": "Other",
 };
 
@@ -94,14 +95,13 @@ const ROLE_TO_NOTION: Record<string, string> = {
   "I strongly influence the decisions": "Strongly influences",
   "I help carry out the work": "Carries out the work",
   "I'm exploring for someone else": "Exploring for someone else",
-  "I'm exploring for someone else": "Exploring for someone else",
 };
 
-const READINESS_FROM_HORIZON: Record<string, string> = {
-  "In the next few months": "Ready now",
-  "This year": "Exploring",
-  "Over the next 2–3 years": "Just researching",
-  "Over the next 2-3 years": "Just researching",
+const READINESS_TO_NOTION: Record<string, string> = {
+  "I am ready to discuss a project now": "Ready now",
+  "I am exploring possible solutions": "Exploring",
+  "I am researching for later": "Just researching",
+  "Not yet confirmed": "Not yet confirmed",
 };
 
 export function generateBrief(record: DiagnosticRecord): {
@@ -111,21 +111,29 @@ export function generateBrief(record: DiagnosticRecord): {
   draftMessage: string;
   priority: "High" | "Medium" | "Watch";
 } {
-  const track =
-    mapLookup(GAP_TO_TRACK, record.dominantGap) ?? "Short strategy check first";
+  const personalProfile = /professional|creator|influencer|consultant|speaker|public personality/i.test(record.orgType);
+  const track = personalProfile && /being seen|trusted|taken seriously/i.test(record.dominantGap)
+    ? "Personal visibility & opportunity profile"
+    : mapLookup(GAP_TO_TRACK, record.dominantGap) ?? "Short strategy check first";
   const institutional =
     /government|public institution|organisation|community|civic/i.test(
       record.orgType,
     );
-  const decisionMaker = /final decisions|strongly influence/i.test(record.role);
+  const decisionMaker = /final decisions/i.test(record.role);
+  const influencingRole = /strongly influence/i.test(record.role);
+  const readyNow = /ready to discuss a project now/i.test(record.readiness);
+  const exploring = /exploring possible solutions/i.test(record.readiness);
   const urgent = /few months/i.test(record.horizon);
 
-  let priority: "High" | "Medium" | "Watch" = "Medium";
-  if (decisionMaker && (urgent || institutional)) priority = "High";
-  else if (/exploring/i.test(record.role)) priority = "Watch";
+  // Priority reflects stated buying readiness and decision access, never timing alone.
+  let priority: "High" | "Medium" | "Watch" = "Watch";
+  if (decisionMaker && readyNow) priority = "High";
+  else if ((decisionMaker || influencingRole) && exploring) priority = "Medium";
 
   let firstMove = "Short discovery to lock primary gap and first install.";
-  if (track === "Short strategy check first")
+  if (track === "Personal visibility & opportunity profile")
+    firstMove = "Request current bio/social links, strongest work or credentials, and the opportunities the person wants to attract; then map a focused profile page and link destination.";
+  else if (track === "Short strategy check first")
     firstMove =
       "15-min discovery to clarify dominant gap and 12-month outcome.";
   else if (track.includes("Brand"))
@@ -149,18 +157,41 @@ export function generateBrief(record: DiagnosticRecord): {
   const name = record.fullName.split(" ")[0] || record.fullName;
   const outcome = record.statedOutcome.slice(0, 200);
   const ell = record.statedOutcome.length > 200 ? "…" : "";
-  const draftMessage = institutional
-    ? `Dear ${name},\n\nThank you for completing the FirstLine diagnostic. We have reviewed your answers.\n\nYou described the main focus for the next 12 months as: "${outcome}${ell}"\n\nThe primary friction appears to sit around: ${record.dominantGap.toLowerCase()}.\n\nIf useful, we can hold a short discovery call to map a practical next system — without obligation. Reply here or on WhatsApp when you are ready.\n\nRegards,\nHubil Group\nAmbassador Zulqarnain Yusuf Nadabo`
-    : `Hello ${name},\n\nThank you for completing the FirstLine diagnostic. Your answers are with us.\n\nMain 12-month aim: "${outcome}${ell}"\n\nWhere it feels hardest: ${record.dominantGap.toLowerCase()}.\n\nWe can do a short discovery to clarify the right next step — no pitch, no prices until fit is clear. Reply when you are ready.\n\nHubil Group`;
+  const gap = record.dominantGap.toLowerCase();
+  const discoveryQuestion = gap.includes("delivery")
+    ? "where work most often slows down, how tasks are handed over, and what 'on time and to standard' means in practice"
+    : gap.includes("being seen")
+      ? "which audience you most want to reach, where people currently discover you, and what they need to see before trusting you"
+      : gap.includes("people") || gap.includes("coordination")
+        ? "how responsibilities, information and decisions currently move between people"
+        : gap.includes("data") || gap.includes("digital")
+          ? "which tools and data you currently use, and which task is still manual or unreliable"
+          : gap.includes("access")
+            ? "which partner or institution you need to reach and what value you want to offer them"
+            : "what the problem looks like in a normal working week and what you have already tried";
+  const businessName = record.orgName?.trim() || "your organisation";
+  const evidenceUrl =
+    personalProfile || track.includes("Brand")
+      ? "https://zulqarnain-nadabo.vercel.app"
+      : track.includes("Delivery") || track.includes("operating") || track.includes("Coordination")
+        ? "https://mmb-group-digital-architecture.vercel.app"
+        : "https://zulqarnain-nadabo.vercel.app";
+  const evidenceLine = `A short example of my work: ${evidenceUrl}`;
+  const draftMessage = personalProfile
+    ? `Hello ${name},\n\nI reviewed your FirstLine response about the professional profile you want to build. Visibility and credibility appear important, but I would like to understand which opportunities you want the profile to support — clients, partnerships, speaking, applications, media, employment, or something else.\n\nIf useful, we can review your current public links and strongest work, then identify the smallest practical improvement. No assumptions or package until we understand what you need.\n\n${evidenceLine}\n\nHubil Group`
+    : institutional
+      ? `Dear ${name},\n\nI reviewed your FirstLine response for ${businessName}. You described the main focus for the next 12 months as: "${outcome}${ell}".\n\nThe primary friction appears to sit around: ${gap}. Before recommending a system, I would like to understand ${discoveryQuestion}.\n\nIf useful, we can hold a short discovery call to map a practical next step — without obligation or a premature quotation.\n\n${evidenceLine}\n\nRegards,\nHubil Group`
+      : `Hello ${name},\n\nI reviewed your FirstLine response for ${businessName}. You described the main aim as: "${outcome}${ell}" and identified ${gap} as the main friction.\n\nBefore recommending a solution, I would like to understand ${discoveryQuestion}.\n\nIf you are open, let's have a short 15-minute discovery conversation. No package or price until we confirm fit.\n\n${evidenceLine}\n\nHubil Group`;
 
   const briefText = [
-    "=== FIRSTLINE AI DIAGNOSTIC BRIEF (draft-only) ===",
+    "=== FIRSTLINE RULES-BASED DIAGNOSTIC BRIEF (draft-only; human review required) ===",
     "",
     "1. PROFILE",
     `   Org type: ${record.orgType}`,
     `   Scale: ${record.scale}`,
     `   Role: ${record.role}`,
     `   Horizon: ${record.horizon}`,
+    `   Stated buying readiness: ${record.readiness}`,
     `   Contact: ${record.fullName} · ${record.contact}`,
     `   Org / brand: ${record.orgName || "—"}`,
     `   Heard about: ${record.heardAbout || "—"}`,
@@ -206,7 +237,7 @@ export async function createNotionClientPage(
   if (!apiKey || !databaseId) return null;
 
   const notion = new Client({ auth: apiKey });
-  const { track, briefText, priority } = generateBrief(record);
+  const { track, briefText, firstMove, priority } = generateBrief(record);
   const titleName =
     record.orgName?.trim() ||
     `${record.fullName} — ${record.orgType.slice(0, 40)}`;
@@ -218,6 +249,8 @@ export async function createNotionClientPage(
     "Contact Person": rt(record.fullName),
     "Diagnostic Source": sel("FirstLine Diagnostic"),
     Status: sel("Briefed"),
+    "Automation State": sel("Needs review"),
+    "Next Action": rt(firstMove),
     Source: sel("Direct"),
     Package: sel("Not Yet Decided"),
     "Raw Diagnostic Notes": rt(briefText),
@@ -238,7 +271,7 @@ export async function createNotionClientPage(
   const roleNotion = mapLookup(ROLE_TO_NOTION, record.role);
   if (roleNotion) properties.Role = sel(roleNotion);
 
-  const readiness = mapLookup(READINESS_FROM_HORIZON, record.horizon);
+  const readiness = mapLookup(READINESS_TO_NOTION, record.readiness);
   if (readiness) properties.Readiness = sel(readiness);
 
   if (record.heardAbout?.trim()) {
@@ -250,7 +283,6 @@ export async function createNotionClientPage(
     properties.WhatsApp = rt(contact);
   } else if (contact.includes("@")) {
     properties.Email = { email: contact };
-    properties.WhatsApp = rt(contact);
   } else {
     properties.WhatsApp = rt(contact);
   }
@@ -260,8 +292,8 @@ export async function createNotionClientPage(
     "A government or public institution": "Other",
     "A company or organisation with a team": "Services",
     "A brand or business I'm growing": "Other",
-    "A brand or business I'm growing": "Other",
     "A community, youth, or civic programme": "Other",
+    "A professional, creator, consultant, or public personality": "Other",
     "Something else": "Other",
   };
   properties["Business Type"] = sel(

@@ -75,7 +75,14 @@ export default async function handler(
     );
   }
 
-  // High only — never blocks the client response
+  if (!notionPage) {
+    return res.status(503).json({
+      ok: false,
+      error: "We could not save your diagnostic to Hubil's client workspace. Please try again or contact Hubil directly.",
+    });
+  }
+
+  // Notifications run only after the prospect record is saved.
   try {
     await notifyFounderIfHigh({
       priority: brief.priority,

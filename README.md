@@ -1,21 +1,21 @@
-# FirstLine — Hubil Group Business Presence System
+# FirstLine — Hubil Group Business & Personal Visibility System
 
-> A high-status, mobile-first business presence diagnostic for serious Nigerian brands.
+> A mobile-first diagnostic for growing businesses and individual professionals.
 
-**FirstLine Business Presence Diagnostic** is a polished front-line assessment experience designed to help Hubil Group qualify businesses before proposing a customer-facing presence system. Rather than operating as a generic lead form, it collects a focused diagnostic record of the business context, customer access, operational friction, readiness, and contact details.
+**FirstLine Business Presence Diagnostic** is a polished front-line assessment experience designed to help Hubil Group qualify businesses before proposing a customer-facing presence system. Rather than operating as a generic lead form, it collects the audience type, dominant friction, scale, time horizon, decision role, explicitly stated buying readiness, intended outcome and contact details. Customer access channels are confirmed during discovery, not assumed from this form.
 
 [![CI](https://github.com/mrzulqarnainnadabo/hubil-firstline-system/actions/workflows/ci.yml/badge.svg)](https://github.com/mrzulqarnainnadabo/hubil-firstline-system/actions/workflows/ci.yml)
 
 ## Purpose
 
-The system is built for business owners who want to look established, stay reachable, and create a more intentional customer journey. It is suitable for fashion, food and hospitality, trade and retail, professional services, and other growing Nigerian brands.
+The system is built for business owners who want to look established, stay reachable, and create a more intentional customer journey. It supports growing businesses and individual professionals, creators, influencers, consultants, speakers and public personalities who need a clearer digital presence and a credible destination for links shared through social profiles, applications, proposals and introductions.
 
 | Capability | What it provides |
 | --- | --- |
-| **Diagnostic-first entry** | A five-step assessment that qualifies fit before contact becomes the primary route. |
+| **Diagnostic-first entry** | An eight-step assessment that separates audience type, business friction, timing, decision role and stated buying readiness before contact becomes the primary route. |
 | **Premium mobile experience** | Responsive, fast-loading editorial interface built around the screens customers use most. |
 | **Structured prospect record** | Typed schema mapped to the live **Hubil Clients** Notion database. |
-| **Live submission endpoint** | `POST /api/diagnostic` validates, logs, and optionally creates a Notion lead. |
+| **Submission endpoint** | `POST /api/diagnostic` validates and creates a Notion prospect record; it returns an error rather than a false success if the workspace write fails. |
 | **Operational contact routes** | Secondary WhatsApp, phone, and email support in a clear FirstLine operational panel. |
 | **Easy client adaptation** | Central configuration files for brand details, imagery, messaging, and contact routes. |
 
@@ -28,7 +28,7 @@ For Hubil Group and FirstLine enquiries, use **+234 803 698 4766** on WhatsApp: 
 ```text
 client/
   src/
-    components/DiagnosticFlow.tsx  # Five-step diagnostic + API submit
+    components/DiagnosticFlow.tsx  # Eight-step diagnostic + API submit
     config/site.ts                 # Hubil/FirstLine identity and contact details
     config/diagnostic.ts           # Data model + live Notion property map
     pages/Home.tsx                 # Landing experience
@@ -69,7 +69,7 @@ pnpm start
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check; reports whether Notion is configured |
-| `POST` | `/api/diagnostic` | Submit a completed diagnostic (creates Hubil Clients page when configured) |
+| `POST` | `/api/diagnostic` | Submit a completed diagnostic; success is returned only after the Hubil Clients page is saved |
 
 ## Deploy on Vercel (recommended)
 
@@ -98,13 +98,14 @@ https://www.notion.so/86a2b54bbdf247b2831923cb6590aa82
 | --- | --- |
 | Business name | **Name** (title) |
 | Contact name | **Contact Person** |
-| WhatsApp number | **Phone** + **WhatsApp** |
+| Best contact, if it is a phone number | **Phone** + **WhatsApp** |
+| Best contact, if it is an email address | **Email** only |
 | Business type | **Business Type** (normalized) |
-| Customer access | **Customer Channels** |
+| Customer access | Not collected by the current diagnostic; confirm during discovery |
 | Frustration | **Biggest Frustration** |
-| Readiness | **Readiness** |
+| Stated buying readiness | **Readiness** (asked explicitly; never inferred from timing) |
 | — | **Diagnostic Source** = FirstLine Diagnostic |
-| — | **Status** = Lead |
+| — | **Status** = Briefed (requires human review before outreach) |
 
 ### Enable on your host
 
@@ -117,7 +118,7 @@ NOTION_API_KEY=secret_...
 NOTION_DATABASE_ID=86a2b54bbdf247b2831923cb6590aa82
 ```
 
-Without these variables the API still accepts diagnostics and logs them; Notion writes are skipped.
+Without these variables the API returns a save error and the form does not show success. Configure and verify the Notion integration before accepting live submissions.
 
 ## Brand stewardship
 

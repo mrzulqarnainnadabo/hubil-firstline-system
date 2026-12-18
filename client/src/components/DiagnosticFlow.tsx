@@ -19,10 +19,10 @@ import {
 } from "lucide-react";
 import { FormEvent, useMemo, useState } from "react";
 
-type ChoiceField = "orgType" | "dominantGap" | "scale" | "horizon" | "role";
+type ChoiceField = "orgType" | "dominantGap" | "scale" | "horizon" | "role" | "readiness";
 type QuestionKey = keyof typeof diagnosticQuestions;
 const questionKeys = Object.keys(diagnosticQuestions) as QuestionKey[];
-const TOTAL_STEPS = 7;
+const TOTAL_STEPS = 8;
 
 type DiagnosticFlowProps = {
   whatsappUrl: string;
@@ -35,6 +35,7 @@ const stepLabels = [
   "Scale of the effort",
   "Timing",
   "Your role",
+  "Buying readiness",
   "12-month aim",
   "How we reach you",
 ];
@@ -55,8 +56,8 @@ export function DiagnosticFlow({ whatsappUrl, onComplete }: DiagnosticFlowProps)
     [activeStep],
   );
 
-  const isChoiceStep = activeStep < 5;
-  const isOutcomeStep = activeStep === 5;
+  const isChoiceStep = activeStep < 6;
+  const isOutcomeStep = activeStep === 6;
   const currentKey = isChoiceStep ? questionKeys[activeStep] : null;
   const currentQuestion = currentKey ? diagnosticQuestions[currentKey] : null;
 
@@ -114,10 +115,8 @@ export function DiagnosticFlow({ whatsappUrl, onComplete }: DiagnosticFlowProps)
       setCompleted(completedResponse);
       setSubmitted(true);
     } catch (err) {
-      console.warn("Diagnostic API unavailable, completing locally:", err);
-      onComplete?.(completedResponse);
-      setCompleted(completedResponse);
-      setSubmitted(true);
+      console.error("FirstLine diagnostic submission failed:", err);
+      setError("We could not save your diagnostic just now. Your answers are still on this screen. Please try again or contact Hubil directly.");
     } finally {
       setIsSubmitting(false);
     }
@@ -199,7 +198,7 @@ export function DiagnosticFlow({ whatsappUrl, onComplete }: DiagnosticFlowProps)
             FirstLine diagnostic · FL–01
           </p>
           <p className="mt-1 text-sm font-bold text-[#0D2037]">
-            Institutions & serious brands — clarity before action
+            Businesses & professionals — clarity before action
           </p>
         </div>
         <div className="border-t border-[#D8D4CC] px-5 py-4 sm:border-l sm:border-t-0 sm:px-8">
@@ -302,7 +301,7 @@ export function DiagnosticFlow({ whatsappUrl, onComplete }: DiagnosticFlowProps)
           ) : isOutcomeStep ? (
             <div>
               <p className="text-[0.62rem] font-extrabold uppercase tracking-[0.18em] text-[#B8121C]">
-                Record 06 · 12-month aim
+                Record 07 · 12-month aim
               </p>
               <h3 className="mt-3 max-w-2xl font-display text-3xl leading-[1.06] tracking-[-0.04em] text-[#0D2037] sm:text-4xl">
                 What is the main thing you want to get right in the next 12 months?
@@ -321,7 +320,7 @@ export function DiagnosticFlow({ whatsappUrl, onComplete }: DiagnosticFlowProps)
           ) : (
             <div>
               <p className="text-[0.62rem] font-extrabold uppercase tracking-[0.18em] text-[#B8121C]">
-                Record 07 · how we reach you
+                Record 08 · how we reach you
               </p>
               <h3 className="mt-3 max-w-2xl font-display text-3xl leading-[1.06] tracking-[-0.04em] text-[#0D2037] sm:text-4xl">
                 Name and best way to continue
