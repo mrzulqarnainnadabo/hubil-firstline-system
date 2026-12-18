@@ -340,6 +340,31 @@ export default function Home() {
 
         <section className="bg-[#F8F6F1] py-16 sm:py-20">
           <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
+            <SignalLabel>Selected work & working demonstrations</SignalLabel>
+            <h2 className="font-display max-w-3xl text-3xl leading-[1.05] tracking-[-0.04em] text-[#0D2037] sm:text-5xl">
+              See the work. Understand what it does.
+            </h2>
+            <p className="mt-5 max-w-2xl text-sm leading-6 text-[#526174]">
+              These public examples show the kind of digital experiences and systems we build. They demonstrate capability, not guaranteed commercial outcomes.
+            </p>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {SITE.evidence.map((item, index) => (
+                <a key={item.title} href={item.href} target="_blank" rel="noreferrer"
+                  className="group flex min-h-[220px] flex-col border border-[#D8D4CC] bg-white p-6 transition-colors hover:border-[#B8121C]">
+                  <span className="text-[0.6rem] font-extrabold uppercase tracking-[0.16em] text-[#B8121C]">{item.label}</span>
+                  <h3 className="mt-5 font-display text-2xl leading-tight tracking-[-0.03em] text-[#0D2037]">{item.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-[#526174]">{item.copy}</p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-6 text-xs font-extrabold text-[#0D2037] group-hover:text-[#B8121C]">
+                    Open example <ArrowUpRight size={15} />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#F8F6F1] py-16 sm:py-20">
+          <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
             <SignalLabel>How we work</SignalLabel>
             <h2 className="font-display max-w-2xl text-3xl tracking-[-0.04em] text-[#0D2037] sm:text-4xl">
               Diagnostic → brief → human reply → discovery → systems.
