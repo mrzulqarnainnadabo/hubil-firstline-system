@@ -5,7 +5,7 @@ import { DiagnosticSchema } from "../server/firstline-api/diagnostic.js";
 import { chooseContactChannel, hasPermittedManualContact } from "../server/firstline-api/outreach-safety.js";
 import { shouldSkipAutopilotState } from "../server/firstline-api/autopilot-safety.js";
 import { queryAllDatabasePages, validateNotionDatabaseContract } from "../server/firstline-api/notion.js";
-import healthHandler from "../api/health.js";
+import healthHandler from "../api/health.js";\nimport { isTradeStageTransitionAllowed, isVerifiedTradeAuthority, requiresComplianceHold, requiresVerifiedTradeAuthority } from "../server/firstline-api/trade-workflow.js";
 
 function request(authorization?: string) {
   return { headers: authorization ? { authorization } : {} } as VercelRequest;
@@ -15,7 +15,7 @@ afterEach(() => {
   delete process.env.FIRSTLINE_OPS_SECRET;
   delete process.env.CRON_SECRET;
   delete process.env.NOTION_API_KEY;
-  delete process.env.NOTION_DATABASE_ID;
+  delete process.env.NOTION_DATABASE_ID;\n  delete process.env.NOTION_TRADE_DATABASE_ID;
 });
 
 describe("FirstLine readiness health endpoint", () => {
@@ -39,7 +39,7 @@ describe("FirstLine readiness health endpoint", () => {
 
   it("reports ready only when Notion, operator and cron configuration is present", () => {
     process.env.NOTION_API_KEY = "notion-test-token";
-    process.env.NOTION_DATABASE_ID = "database-id";
+    process.env.NOTION_DATABASE_ID = "database-id";\n    process.env.NOTION_TRADE_DATABASE_ID = "trade-database-id";
     process.env.FIRSTLINE_OPS_SECRET = "operator-secret-with-at-least-32-characters";
     process.env.CRON_SECRET = "cron-secret-with-at-least-32-characters";
     const recorded = responseRecorder();
@@ -173,5 +173,36 @@ describe("Notion database contract", () => {
     const fake = { databases: { retrieve: async () => ({ properties: {} }) } };
     await expect(validateNotionDatabaseContract(fake as never, "database-id"))
       .rejects.toThrow('missing property "Name"');
+  });
+});
+
+
+describe("trade transaction workflow safeguards", () => {
+  it("allows only the next commercial stage and explicit terminal outcomes", () => {
+    expect(isTradeStageTransitionAllowed("Enquiry", "Qualification")).toBe(true);
+    expect(isTradeStageTransitionAllowed("Enquiry", "Processing")).toBe(false);
+    expect(isTradeStageTransitionAllowed("Quotation", "Client approval")).toBe(true);
+    expect(isTradeStageTransitionAllowed("Closed", "Qualification")).toBe(false);
+  });
+
+  it("records and restores the stage around a compliance hold", () => {
+    expect(isTradeStageTransitionAllowed("Processing", "Compliance hold")).toBe(true);
+    expect(isTradeStageTransitionAllowed("Compliance hold", "Processing", "Processing")).toBe(true);
+    expect(isTradeStageTransitionAllowed("Compliance hold", "Closed", "Processing")).toBe(false);
+  });
+
+  it("blocks regulated progression until direct or partner authority is verified", () => {
+    expect(requiresVerifiedTradeAuthority("Engagement")).toBe(true);
+    expect(requiresVerifiedTradeAuthority("Quotation")).toBe(false);
+    expect(isVerifiedTradeAuthority("Verified")).toBe(true);
+    expect(isVerifiedTradeAuthority("Partner verified")).toBe(true);
+    expect(isVerifiedTradeAuthority("Partner verification pending")).toBe(false);
+  });
+
+  it("requires a compliance hold when authority is withdrawn during secured work", () => {
+    expect(requiresComplianceHold("Processing", "On hold")).toBe(true);
+    expect(requiresComplianceHold("Processing", "Not authorised")).toBe(true);
+    expect(requiresComplianceHold("Processing", "On hold", "Compliance hold")).toBe(false);
+    expect(requiresComplianceHold("Qualification", "On hold")).toBe(false);
   });
 });
