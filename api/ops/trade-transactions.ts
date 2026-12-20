@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
 import { z } from "zod";
 import { authorizeOperator } from "../../server/firstline-api/auth.js";
-import { queryAllDatabasePages, readNotionText, readNotionDate } from "../../server/firstline-api/notion.js";
+import { createTradePage, queryTradePages, readTradeDate, readTradeProperty, retrieveTradePage, updateTradePage, validateTradeDataSource } from "../../server/firstline-api/trade-notion.js";
 import { TRADE_STAGES, isTradeStageTransitionAllowed, isVerifiedTradeAuthority, requiresComplianceHold, requiresVerifiedTradeAuthority } from "../../server/firstline-api/trade-workflow.js";
 
 const AUTHORITY = ["Not checked", "Verification pending", "Verified", "Partner verification pending", "Partner verified", "Not authorised", "On hold"] as const;
@@ -47,7 +47,7 @@ function toTransaction(page: any) {
     id: page.id,
     url: page.url,
     reference: typeof props.Reference?.unique_id?.number === "number" ? `HUB-TR-${props.Reference.unique_id.number}` : "",
-    name: readNotionText(props, "Name"),
+    name: readTradeProperty(props, "Name"),
     clientName: readNotionText(props, "Client name"),
     company: readNotionText(props, "Company"),
     contact: readNotionText(props, "Contact"),
@@ -68,7 +68,7 @@ function toTransaction(page: any) {
     authorityStatus: readSelect(props, "Authority status"),
     riskFlags: readMultiSelect(props, "Risk flags"),
     nextAction: readNotionText(props, "Next action"),
-    followUpDate: readNotionDate(props, "Follow-up date"),
+    followUpDate: readTradeDate(props, "Follow-up date"),
     internalNotes: readNotionText(props, "Internal notes"),
     consent: Boolean(props["Client consent to contact"]?.checkbox),
     updatedAt: page.last_edited_time,
@@ -89,7 +89,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const authorization = authorizeOperator(req);
   if (authorization === "missing") return res.status(503).json({ ok: false, error: "Operations access is not configured" });
   if (authorization !== "authorized") return res.status(401).json({ ok: false, error: "Unauthorized" });
-  if (!process.env.NOTION_API_KEY || !process.env.NOTION_TRADE_DATABASE_ID) {
+  if (!process.env.NOTION_API_KEY || !process.env.NOTION_TRADE_DATA_SOURCE_ID) {
     return res.status(503).json({ ok: false, error: "Trade transaction storage is not configured" });
   }
 
@@ -98,7 +98,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (req.method === "GET") {
     try {
-      const { pages, truncated } = await queryAllDatabasePages(notion, databaseId, { maxResults: 2000 });
+      await validateTradeDataSource(apiKey, dataSourceId);\n      const { pages, truncated } = await queryTradePages(apiKey, dataSourceId, 2000);
       const q = String(req.query.q ?? "").trim().toLowerCase();
       const stage = String(req.query.stage ?? "").trim();
       const transactions = pages.map(toTransaction)
@@ -152,7 +152,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (!Object.keys(updates).length) return res.status(400).json({ ok: false, error: "No changes supplied." });
 
-    await notion.pages.update({ page_id: input.pageId, properties: updates as any });
+    await updateTradePage(apiKey, input.pageId, updates);
     return res.status(200).json({ ok: true, pageId: input.pageId, updatedAt: new Date().toISOString() });
   } catch (error) {
     console.error("hubil.trade.transactions.update_failed", error instanceof Error ? error.message : "Unknown Notion error");
