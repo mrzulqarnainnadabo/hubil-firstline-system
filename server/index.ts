@@ -7,7 +7,7 @@ import {
   createNotionClientPage,
   generateBrief,
   type DiagnosticRecord,
-} from "../api/lib/diagnostic.js";
+} from "./firstline-api/diagnostic.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

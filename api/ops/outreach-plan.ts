@@ -1,0 +1,125 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { Client } from "@notionhq/client";
+import { authorizeOperator } from "../../server/firstline-api/auth.js";
+import { queryAllDatabasePages, readNotionText, readNotionDate } from "../../server/firstline-api/notion.js";
+import { chooseContactChannel, hasPermittedManualContact } from "../../server/firstline-api/outreach-safety.js";
+
+const DATABASE_ID = process.env.NOTION_DATABASE_ID;
+const MAX_SCAN = 2000;
+const COOLDOWN_DAYS = 7;
+
+
+function dateMs(value: string): number {
+  if (!value) return 0;
+  const parsed = new Date(value).getTime();
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function daysSince(value: string): number | null {
+  const ms = dateMs(value);
+  if (!ms) return null;
+  return Math.max(0, Math.floor((Date.now() - ms) / 86_400_000));
+}
+
+
+function draft(name: string, contact: string, status: string, nextAction: string) {
+  const greeting = contact || name || "there";
+  if (status === "Proposal") {
+    return `Hello ${greeting}, I’m following up on the proposal and wanted to check whether you’ve had a chance to review it. If there are questions or changes needed, I’m happy to help with the next step.`;
+  }
+  if (status === "Discovery") {
+    return `Hello ${greeting}, I’m checking in on our discovery conversation. I’d like to make sure we have what we need to move the work forward. ${nextAction || "Please let me know the best next step from your side."}`;
+  }
+  if (status === "Briefed") {
+    return `Hello ${greeting}, thank you for taking the time to share your business context with us. We’ve reviewed the information and would like to continue the conversation around the next practical step. Please let me know when would be convenient for you.`;
+  }
+  return `Hello ${greeting}, I wanted to reconnect regarding our previous conversation. If this is still a priority for you, let me know and we can agree on the next practical step.`;
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== "GET") { res.setHeader("Allow", "GET"); return res.status(405).json({ ok: false, error: "Method not allowed" }); }
+  const authorization = authorizeOperator(req);
+  if (authorization === "missing") return res.status(503).json({ ok: false, error: "Operations access is not configured" });
+  if (authorization !== "authorized") return res.status(401).json({ ok: false, error: "Unauthorized" });
+  if (!process.env.NOTION_API_KEY || !DATABASE_ID) return res.status(503).json({ ok: false, error: "Notion is not configured" });
+
+  const notion = new Client({ auth: process.env.NOTION_API_KEY });
+  const { pages, truncated } = await queryAllDatabasePages(notion, DATABASE_ID, { maxResults: MAX_SCAN });
+
+  const now = new Date();
+  const cutoff = now.getTime() - COOLDOWN_DAYS * 86_400_000;
+  const candidates: any[] = [];
+  const excluded: Record<string, number> = { no_contact: 0, recent_automation_run: 0, parked: 0, active: 0, delivered: 0, missing_stage: 0 };
+
+  for (const page of pages) {
+    const p = page.properties as Record<string, any>;
+    const name = readNotionText(p, "Name") || "Unnamed client";
+    const contact = readNotionText(p, "Contact Person");
+    const status = readNotionText(p, "Status");
+    const state = readNotionText(p, "Automation State");
+    const priority = readNotionText(p, "Priority");
+    const nextAction = readNotionText(p, "Next Action");
+    const email = readNotionText(p, "Email");
+    const phone = readNotionText(p, "Phone");
+    const lastRun = readNotionDate(p, "Last Automation Run");
+    const followUp = readNotionDate(p, "Follow-up Due");
+
+    if (!status) { excluded.missing_stage += 1; continue; }
+    if (state === "Parked") { excluded.parked += 1; continue; }
+    if (state === "Active") { excluded.active += 1; continue; }
+    if (["Delivered", "Support"].includes(status)) { excluded.delivered += 1; continue; }
+    if (!hasPermittedManualContact({ email, phone })) { excluded.no_contact += 1; continue; }
+
+    const lastMs = dateMs(lastRun);
+    if (lastMs && lastMs >= cutoff) { excluded.recent_automation_run += 1; continue; }
+
+    const overdue = followUp ? followUp <= now.toISOString().slice(0, 10) : false;
+    const stageEligible = ["Lead", "Briefed", "Discovery", "Proposal"].includes(status);
+    if (!stageEligible) continue;
+
+    const channel = chooseContactChannel({ email, phone });
+    candidates.push({
+      id: page.id,
+      url: page.url,
+      name,
+      contactPerson: contact,
+      status,
+      priority,
+      channel,
+      contact: channel === "email" ? email : channel === "phone" ? phone : "",
+      nextAction,
+      overdue,
+      daysSinceAutomation: daysSince(lastRun),
+      reason: overdue ? "Follow-up is due" : state === "Follow-up due" ? "Marked for follow-up" : "Eligible for proactive follow-up",
+      draft: draft(name, contact, status, nextAction),
+      requiresHumanApproval: true,
+    });
+  }
+
+  const priorityRank: Record<string, number> = { High: 0, Medium: 1, Watch: 2 };
+  candidates.sort((a, b) => (priorityRank[a.priority] ?? 9) - (priorityRank[b.priority] ?? 9) || Number(b.overdue) - Number(a.overdue) || a.name.localeCompare(b.name));
+
+  const byChannel = candidates.reduce((acc, item) => { acc[item.channel] = (acc[item.channel] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+  return res.status(200).json({
+    ok: true,
+    mission: "safe-outreach-plan",
+    generatedAt: now.toISOString(),
+    scanned: pages.length,
+    truncated,
+    candidates: candidates.length,
+    byChannel,
+    exclusions: excluded,
+    safety: {
+      cooldownDays: COOLDOWN_DAYS,
+      cooldownBasis: "Last Automation Run (not proof of client contact)",
+      humanApprovalRequired: true,
+      sendsPerformed: 0,
+      phoneNumbersAreNotTreatedAsWhatsAppConsent: true,
+      legacyWhatsAppFieldDoesNotImplyConsent: true,
+      whatsappOutreachDisabledUntilExplicitConsentExists: true,
+      parkedAndActiveExcluded: true,
+      deliveredClientsExcluded: true,
+    },
+    items: candidates.slice(0, 100),
+  });
+}

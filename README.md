@@ -1,127 +1,146 @@
-# FirstLine — Hubil Group Business Presence System
+# Hubil FirstLine — Digital Product Operating System Foundation
 
-> A high-status, mobile-first business presence diagnostic for serious Nigerian brands.
+Hubil FirstLine is the first operational layer of Hubil Group's repeatable digital-product delivery system. It preserves the existing Vite/React application, Vercel serverless functions, Notion operational database, GitHub source control and Vercel hosting.
 
-**FirstLine Business Presence Diagnostic** is a polished front-line assessment experience designed to help Hubil Group qualify businesses before proposing a customer-facing presence system. Rather than operating as a generic lead form, it collects a focused diagnostic record of the business context, customer access, operational friction, readiness, and contact details.
+> This repository currently contains the public diagnostic, initial lead intelligence, private operator views and safe follow-up preparation. The six lifecycle workspaces are the operating model for future phases; they are not all implemented yet.
 
-[![CI](https://github.com/mrzulqarnainnadabo/hubil-firstline-system/actions/workflows/ci.yml/badge.svg)](https://github.com/mrzulqarnainnadabo/hubil-firstline-system/actions/workflows/ci.yml)
+## Current capabilities
 
-## Purpose
+- Public, mobile-first business diagnostic.
+- Rules-based brief, priority, recommended track and next-action preparation.
+- Server-side Notion lead creation in Hubil Clients.
+- Private operator Command Centre, client search, state actions and quality inspection.
+- Outreach planning that prepares drafts only.
+- Weekday Vercel Cron follow-up triage.
+- Human approval remains mandatory for all client-facing communication.
 
-The system is built for business owners who want to look established, stay reachable, and create a more intentional customer journey. It is suitable for fashion, food and hospitality, trade and retail, professional services, and other growing Nigerian brands.
+## Technology and data ownership
 
-| Capability | What it provides |
-| --- | --- |
-| **Diagnostic-first entry** | A five-step assessment that qualifies fit before contact becomes the primary route. |
-| **Premium mobile experience** | Responsive, fast-loading editorial interface built around the screens customers use most. |
-| **Structured prospect record** | Typed schema mapped to the live **Hubil Clients** Notion database. |
-| **Live submission endpoint** | `POST /api/diagnostic` validates, logs, and optionally creates a Notion lead. |
-| **Operational contact routes** | Secondary WhatsApp, phone, and email support in a clear FirstLine operational panel. |
-| **Easy client adaptation** | Central configuration files for brand details, imagery, messaging, and contact routes. |
+- Frontend: Vite + React + TypeScript.
+- API: Vercel serverless functions; Express server retained for local/non-Vercel hosting.
+- Operational source of truth: Notion (Hubil Clients).
+- Hosting: Vercel.
+- Source control and CI: GitHub Actions.
 
-## Primary contact
+No Supabase, Firebase or replacement database is introduced. Notion remains the operational source of truth.
 
-For Hubil Group and FirstLine enquiries, use **+234 803 698 4766** on WhatsApp: [https://wa.me/2348036984766](https://wa.me/2348036984766).
-
-## Project structure
+## Repository structure
 
 ```text
-client/
-  src/
-    components/DiagnosticFlow.tsx  # Five-step diagnostic + API submit
-    config/site.ts                 # Hubil/FirstLine identity and contact details
-    config/diagnostic.ts           # Data model + live Notion property map
-    pages/Home.tsx                 # Landing experience
 api/
-  diagnostic.ts                    # Vercel serverless POST /api/diagnostic
-  health.ts                        # Vercel serverless GET /api/health
-  lib/diagnostic.ts                # Shared schema + Notion helper
-server/
-  index.ts                         # Express (local / non-Vercel hosts)
-vercel.json                        # Static + serverless routing
+  cron/                 # Scheduled triage
+  ops/                  # Private operator endpoints
+  lib/                  # Authorization, Notion access, diagnostic and safety contracts
+client/src/
+  components/           # Public diagnostic and shared UI
+  config/                # Site and diagnostic configuration
+  pages/                 # Public and operator pages
+docs/
+  architecture/
+  operating-methodology/
+  quality-standards/
+  handover/
+server/                  # Local Express runtime
+shared/                  # Cross-runtime constants
+tests/                   # Foundation security, validation and pagination tests
 ```
 
-## Customizing for a client
+## Local setup
 
-| File | Change here |
-| --- | --- |
-| `client/src/config/site.ts` | Company name, positioning, contact routes, email, images, leadership. |
-| `client/src/config/diagnostic.ts` | Diagnostic choices and Notion property map. |
-
-## Local development
+Requirements: Node.js 22 and pnpm 10.4.1.
 
 ```bash
-pnpm install
-cp .env.example .env   # add Notion secrets if testing the integration
+corepack enable
+corepack prepare pnpm@10.4.1 --activate
+pnpm install --frozen-lockfile
+cp .env.example .env
 pnpm dev
 ```
 
-Production checks:
+The public application runs on the Vite development server. API integration tests requiring real Notion access should be run only against a designated test database.
+
+## Configuration
+
+Set these variables server-side in Vercel or in a local server environment. Never prefix secrets with `VITE_`.
+
+| Variable | Purpose |
+| --- | --- |
+| `NOTION_API_KEY` | Notion integration token |
+| `NOTION_DATABASE_ID` | Hubil Clients database ID |
+| `FIRSTLINE_OPS_SECRET` | Private operator API key; minimum 32 characters |
+| `CRON_SECRET` | Separate scheduled-job credential; minimum 32 characters |
+| `FIRSTLINE_AUTOPILOT_WEBHOOK_URL` | Optional internal due-work notification webhook |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `FOUNDER_WHATSAPP_TO` | Optional founder-only alert channel |
+| `RESEND_API_KEY`, `FOUNDER_EMAIL_TO`, `NOTIFY_EMAIL_FROM` | Optional founder-only email alerts |
+| `PORT`, `NODE_ENV` | Local Express runtime |
+
+The operator and cron secrets are separate and fail closed if missing or shorter than 32 characters. The operator key is entered manually in the private workspace and kept in tab-scoped session storage. This is a shared operator credential, not individual accounts or role-based access.
+
+## API surface
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/health` | Public | Reports service and configuration presence only |
+| POST | `/api/diagnostic` | Public | Validates and processes an inbound diagnostic |
+| GET | `/api/ops/summary` | Operator | Pipeline totals and attention queue |
+| GET | `/api/ops/clients` | Operator | Search client records |
+| POST | `/api/ops/action` | Operator | Change allowed automation state |
+| GET | `/api/ops/quality` | Operator | Data-quality and possible-duplicate review |
+| GET | `/api/ops/outreach-plan` | Operator | Prepare outreach drafts; sends nothing |
+| GET | `/api/cron/firstline-autopilot` | Cron | Scheduled follow-up triage |
+
+Operator endpoints require `Authorization: Bearer <FIRSTLINE_OPS_SECRET>`. Cron requires `Authorization: Bearer <CRON_SECRET>`. Missing credentials return a configuration error; invalid credentials return 401.
+
+## Automation safety
+
+- No prospect outreach is sent by the outreach planner.
+- Phone numbers are not interpreted as WhatsApp consent.
+- Legacy values in a WhatsApp property do not establish consent; WhatsApp outreach remains disabled until an explicit consent model exists.
+- Parked, Active and Ready for human records are excluded from autopilot triage so scheduled runs cannot overwrite an operator's pending decision.
+- Delivered and Support records are excluded from proactive outreach planning.
+- Follow-up cooldowns remain in place.
+- Notion scans paginate and report when their configured ceiling is reached.
+
+## Quality commands
 
 ```bash
 pnpm check
+pnpm test
 pnpm build
-pnpm start
 ```
 
-### API
+TypeScript checks include the API functions. Unit tests cover authorization, public diagnostic validation, outreach channel safety and Notion pagination. Live Notion and Vercel Cron smoke tests require configured credentials and must be performed in a controlled environment.
 
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/api/health` | Health check; reports whether Notion is configured |
-| `POST` | `/api/diagnostic` | Submit a completed diagnostic (creates Hubil Clients page when configured) |
+## Deployment
 
-## Deploy on Vercel (recommended)
+1. Connect the repository to the intended Vercel project.
+2. Set the required variables separately for Preview and Production.
+3. Verify the Hubil Clients integration is connected to the Notion database and that the property names/types match the application contract.
+4. Configure the Vercel Cron schedule in `vercel.json`.
+5. Deploy only after GitHub Actions passes.
+6. Verify `/api/health`, operator authorization, diagnostic intake and cron authentication without exposing secret values.
 
-The project is ready for Vercel:
+Do not deploy a branch or enable scheduled writes against production Notion until the integration schema and credentials have been verified.
 
-1. In the [Vercel dashboard](https://vercel.com) create a new project and import **mrzulqarnainnadabo/hubil-firstline-system** (or reconnect the Git link if a project already exists).
-2. Framework preset can stay **Other**. `vercel.json` already sets build/install/output.
-3. Add environment variables:
+## Operating methodology
 
-```env
-NOTION_API_KEY=secret_...
-NOTION_DATABASE_ID=86a2b54bbdf247b2831923cb6590aa82
-```
+See:
+- [System architecture](docs/architecture/system-architecture.md)
+- [Notion data contract](docs/architecture/notion-data-contract.md)
+- [Operating playbook](docs/operating-methodology/firstline-operating-playbook.md)
+- [Quality and acceptance](docs/quality-standards/quality-and-acceptance.md)
+- [Foundation activation checklist](docs/handover/foundation-activation-checklist.md)
 
-4. Deploy. Every push to `main` will auto-deploy.
-5. Verify `https://your-app.vercel.app/api/health` returns `"notionConfigured": true` after the secrets are set.
+## Six-stage target operating model
 
-Serverless handlers live in `/api`. The Express server in `server/` remains available for local production-style runs or non-Vercel hosts.
+1. Client acquisition
+2. Discovery and strategy
+3. Design and experience
+4. Engineering and delivery
+5. Launch and handover
+6. Maintenance and growth
 
-## Notion → Hubil Clients
-
-The live database is **Hubil Clients**:
-https://www.notion.so/86a2b54bbdf247b2831923cb6590aa82
-
-| Diagnostic field | Notion property |
-| --- | --- |
-| Business name | **Name** (title) |
-| Contact name | **Contact Person** |
-| WhatsApp number | **Phone** + **WhatsApp** |
-| Business type | **Business Type** (normalized) |
-| Customer access | **Customer Channels** |
-| Frustration | **Biggest Frustration** |
-| Readiness | **Readiness** |
-| — | **Diagnostic Source** = FirstLine Diagnostic |
-| — | **Status** = Lead |
-
-### Enable on your host
-
-1. Create an internal integration at [notion.so/my-integrations](https://www.notion.so/my-integrations).
-2. Open **Hubil Clients** → ⋯ → Add connections → select your integration.
-3. Set on the deployment environment (Vercel → Settings → Environment Variables):
-
-```env
-NOTION_API_KEY=secret_...
-NOTION_DATABASE_ID=86a2b54bbdf247b2831923cb6590aa82
-```
-
-Without these variables the API still accepts diagnostics and logs them; Notion writes are skipped.
-
-## Brand stewardship
-
-FirstLine is a **Hubil Group System**. The experience should remain calm, selective, and operationally credible: it is designed to assess readiness, not chase attention.
+The methodology is documented now; dedicated workspaces for all six stages are deliberately out of scope for this foundation milestone.
 
 ---
 
