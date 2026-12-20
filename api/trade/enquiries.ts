@@ -63,11 +63,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const notion = new Client({ auth: apiKey });
+    await validateTradeDataSource(apiKey, dataSourceId);
     const isEmail = emailPattern.test(input.contact);
-    const page = await notion.pages.create({
-      parent: { database_id: databaseId },
-      properties: {
+    const page = await createTradePage(apiKey, dataSourceId, {
         Name: { title: [{ text: { content: `${input.direction} · ${input.goods} · ${input.name}`.slice(0, 190) } }] },
         Direction: select(input.direction),
         Service: select(input.service),
@@ -89,7 +87,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         "Next action": richText("Review enquiry, verify client and qualify the goods, route and requested service."),
         "Client consent to contact": { checkbox: true },
         "Internal notes": richText("Received through the public Hubil Group trade enquiry form. No shipment documents were collected at intake."),
-      },
     });
     const props = (page as any).properties ?? {};
     const sequence = props.Reference?.unique_id?.number;
