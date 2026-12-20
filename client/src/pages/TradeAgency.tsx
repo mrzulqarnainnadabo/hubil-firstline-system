@@ -192,7 +192,7 @@ export default function TradeAgency() {
       <footer className="bg-[#071827] py-10 text-white">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 sm:px-8 md:flex-row md:items-end md:justify-between lg:px-14">
           <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center bg-white p-1.5"><img src="/hubil-logo.png" alt="" className="h-full w-full object-contain"/></span><div><strong className="text-sm tracking-[.16em]">HUBIL GROUP</strong><p className="mt-1 text-[9px] uppercase tracking-[.2em] text-white/45">Import · Export · Customs</p></div></div>
-          <div className="text-xs leading-6 text-white/50 md:text-right"><p>Strategy, coordination and responsible trade support.</p><p>All regulated services remain subject to verification of current authorisations and agreed scope.</p><p className="mt-2">© {new Date().getFullYear()} Hubil Group. All rights reserved.</p></div>
+          <div className="text-xs leading-6 text-white/50 md:text-right"><p>Strategy, coordination and responsible trade support.</p><p><a className="mt-2 inline-block text-white/70 underline underline-offset-4 hover:text-white" href="/firstline">Explore FirstLine digital systems</a></p><p>All regulated services remain subject to verification of current authorisations and agreed scope.</p><p className="mt-2">© {new Date().getFullYear()} Hubil Group. All rights reserved.</p></div>
         </div>
       </footer>
       <div className="fixed bottom-4 right-4 z-20 hidden sm:block"><a href="#enquiry" className="inline-flex items-center bg-[#B8121C] px-5 py-3 text-xs font-bold text-white shadow-xl shadow-black/20">Make an enquiry <ArrowUpRight className="ml-2" size={14}/></a></div>
