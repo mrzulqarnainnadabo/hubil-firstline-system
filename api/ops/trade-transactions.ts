@@ -45,7 +45,7 @@ function toTransaction(page: any) {
   return {
     id: page.id,
     url: page.url,
-    reference: typeof props.Reference?.unique_id?.number === "number" ? `HUB-TR-${props.Reference.unique_id.number}` : "",
+    reference: typeof (props.Reference?.unique_id?.number ?? props.Reference?.auto_increment_id?.number) === "number" ? `HUB-TR-${props.Reference?.unique_id?.number ?? props.Reference?.auto_increment_id?.number}` : "",
     name: readTradeProperty(props, "Name"),
     clientName: readTradeProperty(props, "Client name"),
     company: readTradeProperty(props, "Company"),
