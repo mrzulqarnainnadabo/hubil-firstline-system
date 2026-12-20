@@ -49,6 +49,6 @@ export function isVerifiedTradeAuthority(status: string): boolean {
 
 export function requiresComplianceHold(currentStage: string, nextAuthority: string, nextStage?: string): boolean {
   return SECURED.has(currentStage) &&
-    ["On hold", "Not authorised"].includes(nextAuthority) &&
+    !isVerifiedTradeAuthority(nextAuthority) &&
     nextStage !== "Compliance hold";
 }
