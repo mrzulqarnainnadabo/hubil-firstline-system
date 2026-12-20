@@ -48,27 +48,27 @@ function toTransaction(page: any) {
     reference: typeof props.Reference?.unique_id?.number === "number" ? `HUB-TR-${props.Reference.unique_id.number}` : "",
     name: readTradeProperty(props, "Name"),
     clientName: readTradeProperty(props, "Client name"),
-    company: readNotionText(props, "Company"),
-    contact: readNotionText(props, "Contact"),
-    email: readNotionText(props, "Email"),
-    phone: readNotionText(props, "Phone"),
+    company: readTradeProperty(props, "Company"),
+    contact: readTradeProperty(props, "Contact"),
+    email: readTradeProperty(props, "Email"),
+    phone: readTradeProperty(props, "Phone"),
     direction: readSelect(props, "Direction"),
     service: readSelect(props, "Service"),
-    goods: readNotionText(props, "Goods / commodity"),
-    origin: readNotionText(props, "Country of origin"),
-    destination: readNotionText(props, "Destination"),
-    route: readNotionText(props, "Port / route"),
-    shipmentSize: readNotionText(props, "Estimated shipment size"),
-    timeline: readNotionText(props, "Timeline"),
+    goods: readTradeProperty(props, "Goods / commodity"),
+    origin: readTradeProperty(props, "Country of origin"),
+    destination: readTradeProperty(props, "Destination"),
+    route: readTradeProperty(props, "Port / route"),
+    shipmentSize: readTradeProperty(props, "Estimated shipment size"),
+    timeline: readTradeProperty(props, "Timeline"),
     stage: readSelect(props, "Stage"),
     stageBeforeHold: readSelect(props, "Stage before hold"),
     priority: readSelect(props, "Priority"),
     documentsStatus: readSelect(props, "Documents status"),
     authorityStatus: readSelect(props, "Authority status"),
     riskFlags: readMultiSelect(props, "Risk flags"),
-    nextAction: readNotionText(props, "Next action"),
+    nextAction: readTradeProperty(props, "Next action"),
     followUpDate: readTradeDate(props, "Follow-up date"),
-    internalNotes: readNotionText(props, "Internal notes"),
+    internalNotes: readTradeProperty(props, "Internal notes"),
     consent: Boolean(props["Client consent to contact"]?.checkbox),
     updatedAt: page.last_edited_time,
   };
@@ -92,7 +92,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (req.method === "GET") {
     try {
-      await validateTradeDataSource(apiKey, dataSourceId);\n      const { pages, truncated } = await queryTradePages(apiKey, dataSourceId, 2000);
+      await validateTradeDataSource(apiKey, dataSourceId);
+      const { pages, truncated } = await queryTradePages(apiKey, dataSourceId, 2000);
       const q = String(req.query.q ?? "").trim().toLowerCase();
       const stage = String(req.query.stage ?? "").trim();
       const transactions = pages.map(toTransaction)
