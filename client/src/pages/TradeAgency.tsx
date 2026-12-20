@@ -1,6 +1,6 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
-  ArrowRight, ArrowUpRight, Anchor, Boxes, Check, ChevronRight, FileCheck2,
+  ArrowRight, ArrowUpRight, Boxes, Check, ChevronRight, FileCheck2,
   Globe2, Menu, PackageCheck, ShieldCheck, Ship, X
 } from "lucide-react";
 import { SITE } from "@/config/site";
@@ -54,31 +54,31 @@ const inputClass = "min-h-12 w-full border border-[#D9DDE0] bg-white px-4 text-s
 export default function TradeAgency() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [form, setForm] = useState<Enquiry>(initial);
-  const [submitted, setSubmitted] = useState(false);
-  const whatsappUrl = useMemo(() => {
-    const lines = [
-      "HUBIL GROUP — TRADE SERVICES ENQUIRY",
-      "",
-      `Direction: ${form.direction}`,
-      `Service: ${form.service}`,
-      `Goods / commodity: ${form.goods}`,
-      `Country of origin: ${form.origin || "Not yet confirmed"}`,
-      `Destination: ${form.destination || "Not yet confirmed"}`,
-      `Port / route: ${form.route || "Not yet confirmed"}`,
-      `Timeline: ${form.timeline}`,
-      `Name: ${form.name}`,
-      `Company: ${form.company || "Not supplied"}`,
-      `Contact: ${form.contact}`,
-      "",
-      "Please review this enquiry and advise the next step. I understand that this is an initial enquiry, not confirmation of acceptance or clearance."
-    ];
-    return `${SITE.primaryWhatsAppUrl}?text=${encodeURIComponent(lines.join("\n"))}`;
-  }, [form]);
+  const [submittedReference, setSubmittedReference] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitted(true);
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    if (submitting) return;
+    setSubmitting(true);
+    setSubmitError("");
+    setSubmittedReference("");
+    try {
+      const response = await fetch("/api/trade/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "We could not receive your enquiry.");
+      setSubmittedReference(result.reference || "Received");
+      setForm(initial);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "We could not receive your enquiry. Please contact Hubil directly.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function update<K extends keyof Enquiry>(key: K, value: Enquiry[K]) {
@@ -167,8 +167,8 @@ export default function TradeAgency() {
 
       <section id="enquiry" className="bg-white py-24 sm:py-28">
         <div className="mx-auto grid max-w-[1440px] gap-14 px-5 sm:px-8 lg:grid-cols-[.7fr_1.3fr] lg:px-14">
-          <div><p className="mb-5 text-[10px] font-bold uppercase tracking-[.25em] text-[#B8121C]">Start with the facts</p><h2 className="font-display text-5xl leading-[1.02] tracking-[-.05em] sm:text-6xl">Tell us what needs to move.</h2><p className="mt-7 max-w-md text-sm leading-7 text-[#65717B]">Share the basic transaction details. This prepares an enquiry message for Hubil’s team to review. It does not create an engagement, confirm a licence scope or guarantee customs clearance.</p><div className="mt-10 border-l-2 border-[#B8121C] pl-5"><p className="text-sm font-semibold">Need to speak first?</p><a href={SITE.primaryWhatsAppUrl} className="mt-2 inline-flex items-center text-sm font-bold text-[#B8121C]">Contact Hubil on WhatsApp <ArrowUpRight className="ml-2" size={15}/></a></div></div>
-          <form onSubmit={submit} className="border border-[#D9DDE0] p-5 sm:p-8">
+          <div><p className="mb-5 text-[10px] font-bold uppercase tracking-[.25em] text-[#B8121C]">Start with the facts</p><h2 className="font-display text-5xl leading-[1.02] tracking-[-.05em] sm:text-6xl">Tell us what needs to move.</h2><p className="mt-7 max-w-md text-sm leading-7 text-[#65717B]">Share the basic transaction details. Your enquiry is recorded for a Hubil operator to review. It does not create an engagement, confirm a licence scope or guarantee customs clearance.</p><div className="mt-10 border-l-2 border-[#B8121C] pl-5"><p className="text-sm font-semibold">Need to speak first?</p><a href={SITE.primaryWhatsAppUrl} className="mt-2 inline-flex items-center text-sm font-bold text-[#B8121C]">Contact Hubil on WhatsApp <ArrowUpRight className="ml-2" size={15}/></a></div></div>
+          <form onSubmit={submit} className="border border-[#D9DDE0] p-5 sm:p-8">\n            <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={form.website} onChange={e=>update("website",e.target.value)} name="website"/>
             <div className="mb-8 flex items-center justify-between border-b border-[#E5E6E5] pb-5"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#B8121C]">Trade enquiry</p><h3 className="mt-2 font-display text-2xl">Transaction overview</h3></div><PackageCheck className="text-[#9AA3A9]" size={25}/></div>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Movement"><select className={inputClass} value={form.direction} onChange={e=>update("direction",e.target.value)}><option>Import</option><option>Export</option><option>Transit / other</option></select></Field>
@@ -176,15 +176,17 @@ export default function TradeAgency() {
               <Field label="Goods / commodity"><input required className={inputClass} value={form.goods} onChange={e=>update("goods",e.target.value)} placeholder="What goods are involved?"/></Field>
               <Field label="Country of origin"><input className={inputClass} value={form.origin} onChange={e=>update("origin",e.target.value)} placeholder="e.g. China"/></Field>
               <Field label="Destination country"><input required className={inputClass} value={form.destination} onChange={e=>update("destination",e.target.value)} placeholder="e.g. Nigeria"/></Field>
-              <Field label="Port / route (if known)"><input className={inputClass} value={form.route} onChange={e=>update("route",e.target.value)} placeholder="e.g. Apapa / Tin Can"/></Field>
+              <Field label="Port / route (if known)"><input className={inputClass} value={form.route} onChange={e=>update("route",e.target.value)} placeholder="e.g. Apapa / Tin Can"/></Field>\n              <Field label="Estimated shipment size (optional)"><input className={inputClass} value={form.shipmentSize} onChange={e=>update("shipmentSize",e.target.value)} placeholder="Quantity, weight or container count"/></Field>
               <Field label="Expected timeline"><select className={inputClass} value={form.timeline} onChange={e=>update("timeline",e.target.value)}><option>Within 7 days</option><option>Within 30 days</option><option>Within 90 days</option><option>Planning / not yet fixed</option></select></Field>
               <Field label="Your name"><input required className={inputClass} value={form.name} onChange={e=>update("name",e.target.value)} placeholder="Full name"/></Field>
               <Field label="Company / organisation"><input className={inputClass} value={form.company} onChange={e=>update("company",e.target.value)} placeholder="Company name (optional)"/></Field>
-              <Field label="Phone or email"><input required className={inputClass} value={form.contact} onChange={e=>update("contact",e.target.value)} placeholder="How should we reach you?"/></Field>
+              <Field label="Phone or email"><input required type="text" className={inputClass} value={form.contact} onChange={e=>update("contact",e.target.value)} placeholder="+234… or name@example.com"/></Field>
             </div>
-            <button type="submit" className="mt-8 flex min-h-14 w-full items-center justify-center bg-[#B8121C] px-6 text-sm font-bold text-white transition hover:bg-[#D02731]">Prepare enquiry on WhatsApp <ArrowRight className="ml-3" size={17}/></button>
-            <p className="mt-4 text-[11px] leading-5 text-[#78838C]">Your browser will open WhatsApp with the details you entered. Nothing is sent automatically by this website. Do not include passwords, bank details or sensitive identity documents in an initial enquiry.</p>
-            {submitted && <p role="status" className="mt-3 text-xs font-semibold text-[#23654D]"><Check className="mr-1 inline" size={14}/> Enquiry handoff opened. Complete the message in WhatsApp to send it.</p>}
+            <label className="mt-6 flex items-start gap-3 text-xs leading-5 text-[#65717B]"><input type="checkbox" required checked={form.consent} onChange={e=>update("consent",e.target.checked)} className="mt-0.5 accent-[#B8121C]"/>I agree that Hubil Group may use these details to review this enquiry and contact me about it. I understand this is not an engagement or clearance confirmation.</label>
+            <button type="submit" disabled={submitting} className="mt-6 flex min-h-14 w-full items-center justify-center bg-[#B8121C] px-6 text-sm font-bold text-white transition hover:bg-[#D02731] disabled:cursor-wait disabled:opacity-60">{submitting ? "Submitting securely…" : "Submit trade enquiry"} <ArrowRight className="ml-3" size={17}/></button>
+            <p className="mt-4 text-[11px] leading-5 text-[#78838C]">Do not include passwords, bank details or identity documents. If the shipment requires document review, the team will explain a secure channel after initial qualification.</p>
+            {submitError && <p role="alert" className="mt-3 text-xs font-semibold text-[#A51C25]">{submitError}</p>}
+            {submittedReference && <div role="status" className="mt-5 border border-[#B8D8C8] bg-[#F0F8F3] p-4"><p className="flex items-center gap-2 text-xs font-bold text-[#23654D]"><Check size={15}/> Enquiry received</p><p className="mt-2 font-display text-2xl text-[#10263B]">{submittedReference}</p><p className="mt-1 text-xs leading-5 text-[#526174]">Your enquiry is in the review queue. A Hubil operator must verify the scope and next steps before any commercial commitment.</p></div>}
           </form>
         </div>
       </section>
