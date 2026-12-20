@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowUpRight, CheckCircle2, Clock3, ExternalLink, KeyRound, Search, ShieldCheck, SlidersHorizontal, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, CheckCircle2, Clock3, ExternalLink, KeyRound, Search, ShieldCheck, SlidersHorizontal, RefreshCw, X, Ship } from "lucide-react";
 
 type QueueItem = {
   id: string; name: string; status: string; automationState?: string; priority?: string;
@@ -86,7 +86,7 @@ export default function CommandCentre() {
   );
 
   return <main className="min-h-screen bg-[#F8F6F1] text-[#0D2037]">
-    <header className="border-b border-[#D8D4CC] bg-[#0D2037] px-5 py-5 text-white sm:px-8"><div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4"><div><p className="text-[0.6rem] font-extrabold uppercase tracking-[0.18em] text-[#F5B8BB]">Hubil Group System</p><h1 className="font-display text-3xl tracking-[-0.04em]">FirstLine Command Centre</h1></div><div className="flex items-center gap-2"><button onClick={() => { load(); searchClients(); }} className="inline-flex items-center gap-2 border border-white/20 px-3 py-2 text-xs font-bold hover:bg-white/10" disabled={loading || searchLoading}>{loading || searchLoading ? <RefreshCw className="animate-spin" size={15} /> : <RefreshCw size={15} />} Refresh</button><button onClick={logout} className="border border-white/20 px-3 py-2 text-xs font-bold hover:bg-white/10">Sign out</button></div></div></header>
+    <header className="border-b border-[#D8D4CC] bg-[#0D2037] px-5 py-5 text-white sm:px-8"><div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4"><div><p className="text-[0.6rem] font-extrabold uppercase tracking-[0.18em] text-[#F5B8BB]">Hubil Group System</p><h1 className="font-display text-3xl tracking-[-0.04em]">FirstLine Command Centre</h1></div><div className="flex items-center gap-2"><a href="/ops/trade" className="inline-flex items-center gap-2 border border-white/20 px-3 py-2 text-xs font-bold hover:bg-white/10"><Ship size={15}/> Trade desk</a><button onClick={() => { load(); searchClients(); }} className="inline-flex items-center gap-2 border border-white/20 px-3 py-2 text-xs font-bold hover:bg-white/10" disabled={loading || searchLoading}>{loading || searchLoading ? <RefreshCw className="animate-spin" size={15} /> : <RefreshCw size={15} />} Refresh</button><button onClick={logout} className="border border-white/20 px-3 py-2 text-xs font-bold hover:bg-white/10">Sign out</button></div></div></header>
     <div className="mx-auto max-w-[1400px] px-5 py-8 sm:px-8 lg:py-10">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{cards.map(([label, value, note]) => <article key={label as string} className="border border-[#D8D4CC] bg-white p-5"><p className="text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-[#526174]">{label}</p><p className="mt-3 font-display text-4xl">{value}</p><p className="mt-1 text-xs text-[#526174]">{note}</p></article>)}</div>
 
