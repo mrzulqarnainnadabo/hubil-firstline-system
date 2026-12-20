@@ -16,6 +16,9 @@ type Enquiry = {
   name: string;
   company: string;
   contact: string;
+  shipmentSize: string;
+  consent: boolean;
+  website: string;
 };
 
 const initial: Enquiry = {
@@ -29,6 +32,9 @@ const initial: Enquiry = {
   name: "",
   company: "",
   contact: "",
+  shipmentSize: "",
+  consent: false,
+  website: "",
 };
 
 const services = [
