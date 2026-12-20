@@ -11,7 +11,7 @@ Hubil Group's first commercial digital priority is import, export and customs ag
 - `/ops` — private operator command centre.
 - `/ops/outreach` — human-reviewed outreach planning.\n- `/ops/trade` — private import/export transaction desk.
 
-The trade enquiry form stores a structured enquiry in a dedicated private Notion database after explicit contact consent. It does not create an engagement, confirm authority or establish that a regulated service can be performed. Public claims about licences, port scope and direct capabilities must be approved against current corporate evidence before publication.
+Once the private data source is shared with the app integration and `NOTION_TRADE_DATA_SOURCE_ID` is configured, the trade enquiry form stores a structured enquiry after explicit contact consent. Until then, it fails closed with a contact fallback and does not pretend to save the enquiry. It does not create an engagement, confirm authority or establish that a regulated service can be performed. Public claims about licences, port scope and direct capabilities must be approved against current corporate evidence before publication.
 
 ## Existing operating foundation
 
