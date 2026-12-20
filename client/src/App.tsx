@@ -9,6 +9,7 @@ import TradeAgency from "./pages/TradeAgency";
 import Home from "./pages/Home";
 import CommandCentre from "./pages/CommandCentre";
 import OutreachMission from "./pages/OutreachMission";
+import TradeOperations from "./pages/TradeOperations";
 
 function Router() {
   return (
@@ -17,6 +18,7 @@ function Router() {
       <Route path="/firstline" component={Home} />
       <Route path="/ops" component={CommandCentre} />
       <Route path="/ops/outreach" component={OutreachMission} />
+      <Route path="/ops/trade" component={TradeOperations} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
