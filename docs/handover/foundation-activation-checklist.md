@@ -20,7 +20,8 @@ Never copy real values into this file, source control, screenshots or issue comm
 
 ## Activation sequence
 
-1. Confirm the Hubil Clients database is the approved source of truth and share it with the integration.\n2. Share the private **Hubil Trade Transactions** database with the same internal integration used by `NOTION_API_KEY`; set `NOTION_TRADE_DATA_SOURCE_ID` to its data source ID. Confirm the integration can create, query and update pages.
+1. Confirm the Hubil Clients database is the approved source of truth and share it with the integration.
+2. Share the private **Hubil Trade Transactions** database with the same internal integration used by `NOTION_API_KEY`; set `NOTION_TRADE_DATA_SOURCE_ID` to its data source ID. Confirm the integration can create, query and update pages.
 3. Verify the required Notion property names and types against `api/lib/diagnostic.ts` and the automation contracts. Check select options before enabling writes.
 4. Configure Notion credentials, operator secret and cron secret in the correct Vercel environments.
 5. Configure Vercel Cron for weekdays at 07:00 UTC and verify the scheduled request is authenticated.
