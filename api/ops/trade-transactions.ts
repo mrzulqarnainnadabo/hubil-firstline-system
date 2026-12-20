@@ -130,7 +130,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const updates: Record<string, any> = {};
-    if (input.stage) {
+    if (input.stage && input.stage !== current.stage) {
       updates.Stage = select(input.stage);
       if (input.stage === "Compliance hold") updates["Stage before hold"] = select(current.stage);
       else if (current.stage === "Compliance hold") updates["Stage before hold"] = { select: null };
