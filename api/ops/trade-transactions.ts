@@ -3,32 +3,15 @@ import { Client } from "@notionhq/client";
 import { z } from "zod";
 import { authorizeOperator } from "../../server/firstline-api/auth.js";
 import { queryAllDatabasePages, readNotionText, readNotionDate } from "../../server/firstline-api/notion.js";
+import { TRADE_STAGES, isTradeStageTransitionAllowed, isVerifiedTradeAuthority, requiresComplianceHold, requiresVerifiedTradeAuthority } from "../../server/firstline-api/trade-workflow.js";
 
-const STAGES = ["Enquiry", "Qualification", "Document review", "Quotation", "Client approval", "Engagement", "Processing", "Clearance / export completion", "Delivery", "Reconciliation", "Closed", "Rejected", "Cancelled"] as const;
 const AUTHORITY = ["Not checked", "Verification pending", "Verified", "Partner verification pending", "Partner verified", "Not authorised", "On hold"] as const;
 const DOCUMENTS = ["Not received", "Partially received", "Under review", "Complete", "Exception"] as const;
 const PRIORITIES = ["Low", "Normal", "High"] as const;
 const RISKS = ["Restricted / prohibited goods", "Permit required", "Classification uncertain", "Origin concern", "Value / invoice concern", "Document inconsistency", "Counterparty verification", "Payment concern", "Partner dependency"] as const;
-const SECURED_STAGES = new Set(["Engagement", "Processing", "Clearance / export completion", "Delivery", "Reconciliation", "Closed"]);
-const ALLOWED_NEXT: Record<string, string[]> = {
-  "Enquiry": ["Qualification", "Rejected", "Cancelled"],
-  "Qualification": ["Document review", "Rejected", "Cancelled"],
-  "Document review": ["Quotation", "Rejected", "Cancelled"],
-  "Quotation": ["Client approval", "Rejected", "Cancelled"],
-  "Client approval": ["Engagement", "Rejected", "Cancelled"],
-  "Engagement": ["Processing", "Cancelled"],
-  "Processing": ["Clearance / export completion", "Cancelled"],
-  "Clearance / export completion": ["Delivery", "Reconciliation", "Cancelled"],
-  "Delivery": ["Reconciliation", "Cancelled"],
-  "Reconciliation": ["Closed"],
-  "Closed": [],
-  "Rejected": [],
-  "Cancelled": [],
-};
-
 const UpdateSchema = z.object({
   pageId: z.string().uuid(),
-  stage: z.enum(STAGES).optional(),
+  stage: z.enum(TRADE_STAGES).optional(),
   authorityStatus: z.enum(AUTHORITY).optional(),
   documentsStatus: z.enum(DOCUMENTS).optional(),
   priority: z.enum(PRIORITIES).optional(),
@@ -79,6 +62,7 @@ function toTransaction(page: any) {
     shipmentSize: readNotionText(props, "Estimated shipment size"),
     timeline: readNotionText(props, "Timeline"),
     stage: readSelect(props, "Stage"),
+    stageBeforeHold: readSelect(props, "Stage before hold"),
     priority: readSelect(props, "Priority"),
     documentsStatus: readSelect(props, "Documents status"),
     authorityStatus: readSelect(props, "Authority status"),
@@ -138,16 +122,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (page.object !== "page" || parentId !== databaseId.replace(/-/g, "")) return res.status(404).json({ ok: false, error: "Transaction not found." });
 
     const current = toTransaction(page);
-    if (input.stage && input.stage !== current.stage && !ALLOWED_NEXT[current.stage]?.includes(input.stage)) {
+    if (input.stage && !isTradeStageTransitionAllowed(current.stage, input.stage, current.stageBeforeHold)) {
       return res.status(409).json({ ok: false, error: `Invalid stage transition: ${current.stage} → ${input.stage}.` });
     }
     const nextAuthority = input.authorityStatus ?? current.authorityStatus;
-    if (input.stage && SECURED_STAGES.has(input.stage) && !["Verified", "Partner verified"].includes(nextAuthority)) {
+    if (requiresComplianceHold(current.stage, nextAuthority, input.stage)) {\n      return res.status(409).json({ ok: false, error: "Move this transaction to Compliance hold before recording an authority hold or restriction." });\n    }\n    if (input.stage && requiresVerifiedTradeAuthority(input.stage) && !isVerifiedTradeAuthority(nextAuthority)) {
       return res.status(409).json({ ok: false, error: "Authority must be verified for Hubil or its named partner before this stage can begin." });
     }
 
     const updates: Record<string, any> = {};
-    if (input.stage) updates.Stage = select(input.stage);
+    if (input.stage) {\n      updates.Stage = select(input.stage);\n      if (input.stage === "Compliance hold") updates["Stage before hold"] = select(current.stage);\n      else if (current.stage === "Compliance hold") updates["Stage before hold"] = { select: null };\n    }
     if (input.authorityStatus) updates["Authority status"] = select(input.authorityStatus);
     if (input.documentsStatus) updates["Documents status"] = select(input.documentsStatus);
     if (input.priority) updates.Priority = select(input.priority);
