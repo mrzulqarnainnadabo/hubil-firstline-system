@@ -126,12 +126,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(409).json({ ok: false, error: `Invalid stage transition: ${current.stage} → ${input.stage}.` });
     }
     const nextAuthority = input.authorityStatus ?? current.authorityStatus;
-    if (requiresComplianceHold(current.stage, nextAuthority, input.stage)) {\n      return res.status(409).json({ ok: false, error: "Move this transaction to Compliance hold before recording an authority hold or restriction." });\n    }\n    if (input.stage && requiresVerifiedTradeAuthority(input.stage) && !isVerifiedTradeAuthority(nextAuthority)) {
+    if (requiresComplianceHold(current.stage, nextAuthority, input.stage)) {
+      return res.status(409).json({ ok: false, error: "Move this transaction to Compliance hold before recording an authority hold or restriction." });
+    }
+    if (input.stage && requiresVerifiedTradeAuthority(input.stage) && !isVerifiedTradeAuthority(nextAuthority)) {
       return res.status(409).json({ ok: false, error: "Authority must be verified for Hubil or its named partner before this stage can begin." });
     }
 
     const updates: Record<string, any> = {};
-    if (input.stage) {\n      updates.Stage = select(input.stage);\n      if (input.stage === "Compliance hold") updates["Stage before hold"] = select(current.stage);\n      else if (current.stage === "Compliance hold") updates["Stage before hold"] = { select: null };\n    }
+    if (input.stage) {
+      updates.Stage = select(input.stage);
+      if (input.stage === "Compliance hold") updates["Stage before hold"] = select(current.stage);
+      else if (current.stage === "Compliance hold") updates["Stage before hold"] = { select: null };
+    }
     if (input.authorityStatus) updates["Authority status"] = select(input.authorityStatus);
     if (input.documentsStatus) updates["Documents status"] = select(input.documentsStatus);
     if (input.priority) updates.Priority = select(input.priority);
@@ -140,7 +147,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (input.followUpDate !== undefined) updates["Follow-up date"] = date(input.followUpDate);
     if (input.internalNote) {
       const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
-      const next = [current.internalNotes, `[${stamp} UTC] ${input.internalNote}`].filter(Boolean).join("\n");
+      const next = [current.internalNotes, `[${stamp} UTC] ${input.internalNote}`].filter(Boolean).join("
+");
       updates["Internal notes"] = richText(next);
     }
     if (!Object.keys(updates).length) return res.status(400).json({ ok: false, error: "No changes supplied." });
