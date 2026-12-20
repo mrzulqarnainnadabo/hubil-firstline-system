@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { Client } from "@notionhq/client";
+import { createTradePage, validateTradeDataSource } from "../../server/firstline-api/trade-notion.js";
 import { z } from "zod";
 
 const EnquirySchema = z.object({
@@ -57,8 +57,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const apiKey = process.env.NOTION_API_KEY;
-  const databaseId = process.env.NOTION_TRADE_DATABASE_ID;
-  if (!apiKey || !databaseId) {
+  const dataSourceId = process.env.NOTION_TRADE_DATA_SOURCE_ID;
+  if (!apiKey || !dataSourceId) {
     return res.status(503).json({ ok: false, error: "Trade enquiries are temporarily unavailable. Please contact Hubil directly." });
   }
 
