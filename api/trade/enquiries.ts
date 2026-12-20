@@ -15,7 +15,7 @@ const EnquirySchema = z.object({
   company: z.string().trim().max(160).optional().default(""),
   contact: z.string().trim().min(7).max(120),
   consent: z.literal(true),
-  website: z.string().max(0).optional(),
+  website: z.string().max(200).optional(),
 });
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
