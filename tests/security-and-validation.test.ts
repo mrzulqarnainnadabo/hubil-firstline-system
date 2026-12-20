@@ -205,6 +205,7 @@ describe("trade transaction workflow safeguards", () => {
   it("requires a compliance hold when authority is withdrawn during secured work", () => {
     expect(requiresComplianceHold("Processing", "On hold")).toBe(true);
     expect(requiresComplianceHold("Processing", "Not authorised")).toBe(true);
+    expect(requiresComplianceHold("Processing", "Verification pending")).toBe(true);
     expect(requiresComplianceHold("Processing", "On hold", "Compliance hold")).toBe(false);
     expect(requiresComplianceHold("Qualification", "On hold")).toBe(false);
   });
