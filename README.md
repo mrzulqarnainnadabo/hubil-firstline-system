@@ -9,7 +9,8 @@ Hubil Group's first commercial digital priority is import, export and customs ag
 - `/` — Hubil Group trade services front door.
 - `/firstline` — existing FirstLine business diagnostic.
 - `/ops` — private operator command centre.
-- `/ops/outreach` — human-reviewed outreach planning.\n- `/ops/trade` — private import/export transaction desk.
+- `/ops/outreach` — human-reviewed outreach planning.
+- `/ops/trade` — private import/export transaction desk.
 
 Once the private data source is shared with the app integration and `NOTION_TRADE_DATA_SOURCE_ID` is configured, the trade enquiry form stores a structured enquiry after explicit contact consent. Until then, it fails closed with a contact fallback and does not pretend to save the enquiry. It does not create an engagement, confirm authority or establish that a regulated service can be performed. Public claims about licences, port scope and direct capabilities must be approved against current corporate evidence before publication.
 
@@ -25,7 +26,13 @@ The FirstLine foundation preserves:
 
 The secure operating foundation is currently represented by the draft PR `#3`; the newer trade-agency work is built on that branch to preserve its security and operating controls.
 
-## Trade agency operations\n\nThe private **Hubil Trade Transactions** Notion database is the operational register for trade enquiries and transaction stages. Share it with the same Notion internal integration used by `NOTION_API_KEY` and set `NOTION_TRADE_DATA_SOURCE_ID` (the private database's data-source identifier). The public form does not accept shipment documents. The operator desk uses the existing `FIRSTLINE_OPS_SECRET` and is available at `/ops/trade`.\n\nStage transitions are controlled; progression into engagement, processing, clearance, delivery, reconciliation and closure requires Hubil or partner authority to be marked verified. This is an application guardrail, not a substitute for legal review.\n\n## Trade agency documentation
+## Trade agency operations
+
+The private **Hubil Trade Transactions** Notion database is the operational register for trade enquiries and transaction stages. Share it with the same Notion internal integration used by `NOTION_API_KEY` and set `NOTION_TRADE_DATA_SOURCE_ID` (the private database's data-source identifier). The public form does not accept shipment documents. The operator desk uses the existing `FIRSTLINE_OPS_SECRET` and is available at `/ops/trade`.
+
+Stage transitions are controlled; progression into engagement, processing, clearance, delivery, reconciliation and closure requires Hubil or partner authority to be marked verified. This is an application guardrail, not a substitute for legal review.
+
+## Trade agency documentation
 
 - [Import, export and customs agency operating model](docs/trade-agency/operating-model.md)
 - [Corporate evidence register template](docs/trade-agency/evidence-register-template.md)
