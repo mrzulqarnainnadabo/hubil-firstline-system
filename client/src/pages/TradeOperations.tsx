@@ -24,6 +24,7 @@ export default function TradeOperations() {
   const [token, setToken] = useState(() => sessionStorage.getItem("firstline_ops_token") || "");
   const [draftToken, setDraftToken] = useState("");
   const [items, setItems] = useState<Transaction[]>([]);
+  const [truncated, setTruncated] = useState(false);
   const [selected, setSelected] = useState<Transaction | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -36,13 +37,11 @@ export default function TradeOperations() {
     if (!activeToken) return;
     setLoading(true); setError("");
     try {
-      const params = new URLSearchParams();
-      if (query) params.set("q", query);
-      if (stageFilter) params.set("stage", stageFilter);
-      const response = await fetch(`/api/ops/trade-transactions?${params}`, { headers: { Authorization: `Bearer ${activeToken}` }, cache: "no-store" });
+      const response = await fetch("/api/ops/trade-transactions", { headers: { Authorization: `Bearer ${activeToken}` }, cache: "no-store" });
       if (!response.ok) throw new Error(response.status === 401 ? "Operations key expired. Sign in again." : response.status === 503 ? "Trade storage is not connected yet." : "Could not load trade transactions.");
       const body = await response.json();
       setItems(body.transactions ?? []);
+      setTruncated(Boolean(body.truncated));
     } catch (err) { setError(err instanceof Error ? err.message : "Could not load trade transactions."); }
     finally { setLoading(false); }
   }
@@ -57,7 +56,7 @@ export default function TradeOperations() {
 
   function logout() {
     sessionStorage.removeItem("firstline_ops_token");
-    setToken(""); setDraftToken(""); setItems([]); setSelected(null);
+    setToken(""); setDraftToken(""); setItems([]); setTruncated(false); setSelected(null);
   }
 
   function open(item: Transaction) {
@@ -96,11 +95,9 @@ export default function TradeOperations() {
   }
 
   useEffect(() => { if (token) load(token); }, []);
-  useEffect(() => {
-    if (!token) return;
-    const timer = window.setTimeout(() => load(token), 250);
-    return () => window.clearTimeout(timer);
-  }, [query, stageFilter]);
+
+
+  const visibleItems = useMemo(() => items.filter(item => (!stageFilter || item.stage === stageFilter) && (!query || [item.reference, item.name, item.clientName, item.company, item.goods, item.origin, item.destination, item.contact].join(" ").toLowerCase().includes(query.toLowerCase()))), [items, query, stageFilter]);
 
   const counts = useMemo(() => ({
     open: items.filter(x => !["Closed", "Rejected", "Cancelled"].includes(x.stage)).length,
@@ -118,8 +115,8 @@ export default function TradeOperations() {
       <section className="mt-6 border border-[#D9DEE5] bg-white">
         <div className="flex flex-col gap-3 border-b border-[#E5E8EB] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"><div><p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#B8121C]">Operational register</p><h2 className="mt-1 text-lg font-extrabold">Trade transactions <span className="ml-1 text-xs font-medium text-[#75808D]">{items.length}</span></h2></div><div className="grid gap-2 sm:grid-cols-[minmax(220px,1fr)_210px]"><label className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#75808D]" size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search reference, client or goods" className="min-h-11 w-full border border-[#D9DEE5] bg-[#F8F8F6] pl-9 pr-3 text-xs outline-none focus:border-[#10263B]"/></label><select value={stageFilter} onChange={e=>setStageFilter(e.target.value)} className={control}><option value="">All stages</option>{stages.map(stage=><option key={stage}>{stage}</option>)}</select></div></div>
         {error&&<div role="alert" className="m-4 border border-[#B8121C]/20 bg-[#FFF5F4] p-3 text-xs text-[#A51C25]">{error}</div>}
-        {loading&&items.length===0?<div className="py-16 text-center text-sm text-[#75808D]"><RefreshCw className="mx-auto animate-spin" size={20}/><p className="mt-3">Loading the register…</p></div>:items.length===0?<div className="px-6 py-16 text-center"><ClipboardList className="mx-auto text-[#9AA4AE]" size={30}/><h3 className="mt-4 font-bold">No trade enquiries yet</h3><p className="mt-2 text-sm text-[#75808D]">New public enquiries will appear here once the database integration is connected.</p></div>:<div className="divide-y divide-[#E5E8EB]">{items.map(item=><button key={item.id} onClick={()=>open(item)} className="grid w-full gap-3 px-4 py-4 text-left transition hover:bg-[#F8F8F6] sm:px-5 lg:grid-cols-[1.1fr_1fr_.8fr_.8fr_1fr_auto] lg:items-center"><div><p className="text-[10px] font-extrabold text-[#B8121C]">{item.reference||"Pending reference"}</p><p className="mt-1 text-sm font-extrabold">{item.clientName||item.company||"Unnamed client"}</p><p className="mt-1 text-xs text-[#75808D]">{item.company||item.contact}</p></div><div><p className="text-sm font-semibold">{item.goods}</p><p className="mt-1 text-xs text-[#75808D]">{item.direction} · {item.origin||"Origin unknown"} → {item.destination}</p></div><span className="text-xs font-semibold">{item.stage}</span><span className="text-xs text-[#637083]">{item.authorityStatus}</span><span className="text-xs text-[#637083]">{item.nextAction||"Review transaction"}</span><ArrowUpRight size={16} className="text-[#8B96A1]"/></button>)}</div>}
-        {items.length>0&&<div className="border-t border-[#E5E8EB] px-5 py-3 text-[10px] text-[#75808D]">Showing {items.length} records returned by the register. Ask for a broader review if the register reaches its retrieval limit.</div>}
+        {loading&&items.length===0?<div className="py-16 text-center text-sm text-[#75808D]"><RefreshCw className="mx-auto animate-spin" size={20}/><p className="mt-3">Loading the register…</p></div>:items.length===0?<div className="px-6 py-16 text-center"><ClipboardList className="mx-auto text-[#9AA4AE]" size={30}/><h3 className="mt-4 font-bold">No trade enquiries yet</h3><p className="mt-2 text-sm text-[#75808D]">New public enquiries will appear here once the database integration is connected.</p></div>:<div className="divide-y divide-[#E5E8EB]">{visibleItems.map(item=><button key={item.id} onClick={()=>open(item)} className="grid w-full gap-3 px-4 py-4 text-left transition hover:bg-[#F8F8F6] sm:px-5 lg:grid-cols-[1.1fr_1fr_.8fr_.8fr_1fr_auto] lg:items-center"><div><p className="text-[10px] font-extrabold text-[#B8121C]">{item.reference||"Pending reference"}</p><p className="mt-1 text-sm font-extrabold">{item.clientName||item.company||"Unnamed client"}</p><p className="mt-1 text-xs text-[#75808D]">{item.company||item.contact}</p></div><div><p className="text-sm font-semibold">{item.goods}</p><p className="mt-1 text-xs text-[#75808D]">{item.direction} · {item.origin||"Origin unknown"} → {item.destination}</p></div><span className="text-xs font-semibold">{item.stage}</span><span className="text-xs text-[#637083]">{item.authorityStatus}</span><span className="text-xs text-[#637083]">{item.nextAction||"Review transaction"}</span><ArrowUpRight size={16} className="text-[#8B96A1]"/></button>)}</div>}
+        {items.length>0&&<div className="border-t border-[#E5E8EB] px-5 py-3 text-[10px] text-[#75808D]">{truncated ? `Showing the first ${items.length} records. The register has more records; narrow the view or review in Notion.` : `Showing all ${items.length} records in the register.`} {visibleItems.length !== items.length ? ` ${visibleItems.length} match the current filters.` : ""}</div>}
       </section>
       <p className="mt-4 flex items-center gap-2 text-[10px] text-[#75808D]"><ShieldAlert size={14}/> Moving into engagement or processing requires verified Hubil or partner authority. All client-facing commitments remain human-approved.</p>
     </div>
