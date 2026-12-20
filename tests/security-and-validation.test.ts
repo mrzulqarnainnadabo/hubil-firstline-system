@@ -5,7 +5,8 @@ import { DiagnosticSchema } from "../server/firstline-api/diagnostic.js";
 import { chooseContactChannel, hasPermittedManualContact } from "../server/firstline-api/outreach-safety.js";
 import { shouldSkipAutopilotState } from "../server/firstline-api/autopilot-safety.js";
 import { queryAllDatabasePages, validateNotionDatabaseContract } from "../server/firstline-api/notion.js";
-import healthHandler from "../api/health.js";\nimport { isTradeStageTransitionAllowed, isVerifiedTradeAuthority, requiresComplianceHold, requiresVerifiedTradeAuthority } from "../server/firstline-api/trade-workflow.js";
+import healthHandler from "../api/health.js";
+import { isTradeStageTransitionAllowed, isVerifiedTradeAuthority, requiresComplianceHold, requiresVerifiedTradeAuthority } from "../server/firstline-api/trade-workflow.js";
 
 function request(authorization?: string) {
   return { headers: authorization ? { authorization } : {} } as VercelRequest;
@@ -15,7 +16,8 @@ afterEach(() => {
   delete process.env.FIRSTLINE_OPS_SECRET;
   delete process.env.CRON_SECRET;
   delete process.env.NOTION_API_KEY;
-  delete process.env.NOTION_DATABASE_ID;\n  delete process.env.NOTION_TRADE_DATABASE_ID;
+  delete process.env.NOTION_DATABASE_ID;
+  delete process.env.NOTION_TRADE_DATA_SOURCE_ID;
 });
 
 describe("FirstLine readiness health endpoint", () => {
@@ -39,7 +41,8 @@ describe("FirstLine readiness health endpoint", () => {
 
   it("reports ready only when Notion, operator and cron configuration is present", () => {
     process.env.NOTION_API_KEY = "notion-test-token";
-    process.env.NOTION_DATABASE_ID = "database-id";\n    process.env.NOTION_TRADE_DATABASE_ID = "trade-database-id";
+    process.env.NOTION_DATABASE_ID = "database-id";
+    process.env.NOTION_TRADE_DATA_SOURCE_ID = "trade-data-source-id";
     process.env.FIRSTLINE_OPS_SECRET = "operator-secret-with-at-least-32-characters";
     process.env.CRON_SECRET = "cron-secret-with-at-least-32-characters";
     const recorded = responseRecorder();
