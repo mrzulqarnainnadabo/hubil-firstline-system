@@ -5,8 +5,8 @@
 | Variable | Purpose | Required |
 | --- | --- | --- |
 | `NOTION_API_KEY` | Server-side Notion integration token | Yes for operational data |
-| `NOTION_DATABASE_ID` | Hubil Clients database ID | Yes for FirstLine diagnostic and CRM |
-| `NOTION_TRADE_DATABASE_ID` | Dedicated Hubil Trade Transactions database ID | Yes for trade enquiries and transaction desk |
+| `NOTION_DATABASE_ID` | Hubil Clients data source ID | Yes for FirstLine diagnostic and CRM |
+| `NOTION_TRADE_DATA_SOURCE_ID` | Dedicated Hubil Trade Transactions database ID | Yes for trade enquiries and transaction desk |
 | `FIRSTLINE_OPS_SECRET` | Private operator API bearer secret; minimum 32 characters | Yes for /ops |
 | `CRON_SECRET` | Separate Vercel scheduled-job bearer secret; minimum 32 characters | Yes for cron |
 | `FIRSTLINE_AUTOPILOT_WEBHOOK_URL` | Optional internal notification webhook | No |
@@ -20,7 +20,7 @@ Never copy real values into this file, source control, screenshots or issue comm
 
 ## Activation sequence
 
-1. Confirm the Hubil Clients database is the approved source of truth and share it with the integration.\n2. Share the private **Hubil Trade Transactions** database with the same internal integration used by `NOTION_API_KEY`; set `NOTION_TRADE_DATABASE_ID` to its database ID. Confirm the integration can create, query and update pages.
+1. Confirm the Hubil Clients database is the approved source of truth and share it with the integration.\n2. Share the private **Hubil Trade Transactions** database with the same internal integration used by `NOTION_API_KEY`; set `NOTION_TRADE_DATA_SOURCE_ID` to its database ID. Confirm the integration can create, query and update pages.
 3. Verify the required Notion property names and types against `api/lib/diagnostic.ts` and the automation contracts. Check select options before enabling writes.
 4. Configure Notion credentials, operator secret and cron secret in the correct Vercel environments.
 5. Configure Vercel Cron for weekdays at 07:00 UTC and verify the scheduled request is authenticated.
