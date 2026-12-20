@@ -89,7 +89,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         "Internal notes": richText("Received through the public Hubil Group trade enquiry form. No shipment documents were collected at intake."),
     });
     const props = (page as any).properties ?? {};
-    const sequence = props.Reference?.unique_id?.number;
+    const sequence = props.Reference?.unique_id?.number ?? props.Reference?.auto_increment_id?.number;
     const reference = typeof sequence === "number" ? `HUB-TR-${sequence}` : page.id.replace(/-/g, "").slice(0, 8).toUpperCase();
 
     return res.status(201).json({
