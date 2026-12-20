@@ -1,5 +1,4 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { Client } from "@notionhq/client";
 import { z } from "zod";
 import { authorizeOperator } from "../../server/firstline-api/auth.js";
 import { queryTradePages, readTradeDate, readTradeProperty, retrieveTradePage, updateTradePage, validateTradeDataSource } from "../../server/firstline-api/trade-notion.js";
@@ -48,7 +47,7 @@ function toTransaction(page: any) {
     url: page.url,
     reference: typeof props.Reference?.unique_id?.number === "number" ? `HUB-TR-${props.Reference.unique_id.number}` : "",
     name: readTradeProperty(props, "Name"),
-    clientName: readNotionText(props, "Client name"),
+    clientName: readTradeProperty(props, "Client name"),
     company: readNotionText(props, "Company"),
     contact: readNotionText(props, "Contact"),
     email: readNotionText(props, "Email"),
@@ -75,11 +74,6 @@ function toTransaction(page: any) {
   };
 }
 
-function configured(res: VercelResponse) {
-  const authorization = authorizeOperator({ headers: { authorization: (res as any).__authorization } } as any);
-  return authorization;
-}
-
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
   if (!["GET", "PATCH"].includes(req.method ?? "")) {
@@ -93,8 +87,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(503).json({ ok: false, error: "Trade transaction storage is not configured" });
   }
 
-  const notion = new Client({ auth: process.env.NOTION_API_KEY });
-  const databaseId = process.env.NOTION_TRADE_DATABASE_ID;
+  const apiKey = process.env.NOTION_API_KEY;
+  const dataSourceId = process.env.NOTION_TRADE_DATA_SOURCE_ID;
 
   if (req.method === "GET") {
     try {
@@ -117,9 +111,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const input = parsed.data;
 
   try {
-    const page = await notion.pages.retrieve({ page_id: input.pageId });
-    const parentId = (page as any).parent?.database_id?.replace(/-/g, "");
-    if (page.object !== "page" || parentId !== databaseId.replace(/-/g, "")) return res.status(404).json({ ok: false, error: "Transaction not found." });
+    await validateTradeDataSource(apiKey, dataSourceId);
+    const page = await retrieveTradePage(apiKey, input.pageId);
+    const parentId = String(page.parent?.data_source_id ?? page.parent?.database_id ?? "").replace(/-/g, "");
+    if (page.object !== "page" || parentId !== dataSourceId.replace(/-/g, "")) return res.status(404).json({ ok: false, error: "Transaction not found." });
 
     const current = toTransaction(page);
     if (input.stage && !isTradeStageTransitionAllowed(current.stage, input.stage, current.stageBeforeHold)) {
