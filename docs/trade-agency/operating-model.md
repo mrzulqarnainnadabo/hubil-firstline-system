@@ -67,7 +67,7 @@ Do not collect identity documents, banking credentials, passwords, OTPs or full 
 | Reconciliation | Match quote, receipts, statutory payments, third-party invoices and actual costs | Finance review |
 | Close | Archive transaction file and lessons | Closure approval |
 
-Possible exception states: Awaiting information, Compliance hold, Authority verification, Client action, Third-party dependency, Rejected, Cancelled, Disputed and Closed.
+Possible exception states: Awaiting information, Compliance hold, Authority verification, Client action, Third-party dependency, Rejected, Cancelled, Disputed and Closed.\n\nThe private transaction desk enforces a sequential stage progression. A compliance hold records the stage that was paused so that an authorised operator can resume the work after the issue is resolved. Engagement, processing, clearance/export completion, delivery, reconciliation and closure are gated until Hubil or the named licensed partner is marked verified. If authority becomes suspended or is found invalid during secured work, the operator must move the record to Compliance hold before recording the authority restriction. These software checks are operational safeguards, not legal proof of authority.
 
 ## 5. Commercial model
 
