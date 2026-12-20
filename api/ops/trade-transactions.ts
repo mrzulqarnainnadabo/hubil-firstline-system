@@ -147,8 +147,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (input.followUpDate !== undefined) updates["Follow-up date"] = date(input.followUpDate);
     if (input.internalNote) {
       const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
-      const next = [current.internalNotes, `[${stamp} UTC] ${input.internalNote}`].filter(Boolean).join("
-");
+      const next = [current.internalNotes, `[${stamp} UTC] ${input.internalNote}`].filter(Boolean).join("\\n");
       updates["Internal notes"] = richText(next);
     }
     if (!Object.keys(updates).length) return res.status(400).json({ ok: false, error: "No changes supplied." });
