@@ -30,7 +30,7 @@ function readMultiSelect(properties: Record<string, any>, name: string): string[
 }
 
 function richText(value: string) {
-  return { rich_text: value ? [{ text: { content: value.slice(0, 1900) } }] : [] };
+  return { rich_text: value ? [{ text: { content: value.slice(-1900) } }] : [] };
 }
 
 function select(name: string) {
