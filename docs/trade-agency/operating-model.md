@@ -30,7 +30,7 @@ Official source links:
 
 **Important current notice:** the B’Odogwu portal currently carries an NCS notice stating that electronic Bills of Lading (eBLs) processing for PAAR commenced on 1 December 2026 and that eBL use for PAAR processing becomes mandatory from 4 January 2027. Recheck the live notice immediately before each relevant import transaction; this is time-sensitive.
 
-The NCS licensing portal lists basic application information including a valid TIN, company profile and RC number, director biodata/identification, and documents configured for the selected licence type. These are not a substitute for the complete current requirements or proof of Hubil's own licence status.
+The NCS licensing portal lists basic signup requirements: valid TIN, company profile and RC number, director biodata and identification, and documents configured for the selected licence type. The Act also sets statutory conditions for customs representatives, including citizenship, membership of a government-approved freight-forwarding association, payment of licence fees and a required guarantee. The Service maintains a registry of authorised customs representatives and may require documentary proof of the right to transact for a principal. These are not a substitute for the complete current requirements or proof of Hubil's own licence status.
 
 ## 3. Transaction intake — minimum data
 
@@ -67,7 +67,9 @@ Do not collect identity documents, banking credentials, passwords, OTPs or full 
 | Reconciliation | Match quote, receipts, statutory payments, third-party invoices and actual costs | Finance review |
 | Close | Archive transaction file and lessons | Closure approval |
 
-Possible exception states: Awaiting information, Compliance hold, Authority verification, Client action, Third-party dependency, Rejected, Cancelled, Disputed and Closed.\n\nThe private transaction desk enforces a sequential stage progression. A compliance hold records the stage that was paused so that an authorised operator can resume the work after the issue is resolved. Engagement, processing, clearance/export completion, delivery, reconciliation and closure are gated until Hubil or the named licensed partner is marked verified. If authority becomes suspended or is found invalid during secured work, the operator must move the record to Compliance hold before recording the authority restriction. These software checks are operational safeguards, not legal proof of authority.
+Possible exception states: Awaiting information, Compliance hold, Authority verification, Client action, Third-party dependency, Rejected, Cancelled, Disputed and Closed.
+
+The private transaction desk enforces a sequential stage progression. A compliance hold records the stage that was paused so that an authorised operator can resume the work after the issue is resolved. Engagement, processing, clearance/export completion, delivery, reconciliation and closure are gated until Hubil or the named licensed partner is marked verified. If authority becomes suspended or is found invalid during secured work, the operator must move the record to Compliance hold before recording the authority restriction. These software checks are operational safeguards, not legal proof of authority.
 
 ## 5. Commercial model
 
