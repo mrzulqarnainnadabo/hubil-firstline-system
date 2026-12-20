@@ -125,7 +125,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (requiresComplianceHold(current.stage, nextAuthority, input.stage)) {
       return res.status(409).json({ ok: false, error: "Move this transaction to Compliance hold before recording an authority hold or restriction." });
     }
-    if (input.stage && requiresVerifiedTradeAuthority(input.stage) && !isVerifiedTradeAuthority(nextAuthority)) {
+    if (input.stage && input.stage !== current.stage && requiresVerifiedTradeAuthority(input.stage) && !isVerifiedTradeAuthority(nextAuthority)) {
       return res.status(409).json({ ok: false, error: "Authority must be verified for Hubil or its named partner before this stage can begin." });
     }
 
