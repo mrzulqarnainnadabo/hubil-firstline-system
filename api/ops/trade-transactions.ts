@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { Client } from "@notionhq/client";
 import { z } from "zod";
 import { authorizeOperator } from "../../server/firstline-api/auth.js";
-import { createTradePage, queryTradePages, readTradeDate, readTradeProperty, retrieveTradePage, updateTradePage, validateTradeDataSource } from "../../server/firstline-api/trade-notion.js";
+import { queryTradePages, readTradeDate, readTradeProperty, retrieveTradePage, updateTradePage, validateTradeDataSource } from "../../server/firstline-api/trade-notion.js";
 import { TRADE_STAGES, isTradeStageTransitionAllowed, isVerifiedTradeAuthority, requiresComplianceHold, requiresVerifiedTradeAuthority } from "../../server/firstline-api/trade-workflow.js";
 
 const AUTHORITY = ["Not checked", "Verification pending", "Verified", "Partner verification pending", "Partner verified", "Not authorised", "On hold"] as const;
