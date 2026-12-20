@@ -9,7 +9,7 @@ type Transaction = {
   nextAction: string; followUpDate: string; internalNotes: string; consent: boolean; updatedAt: string;
 };
 
-const stages = ["Enquiry", "Qualification", "Document review", "Quotation", "Client approval", "Engagement", "Processing", "Clearance / export completion", "Delivery", "Reconciliation", "Closed", "Rejected", "Cancelled"];
+const stages = ["Enquiry", "Qualification", "Document review", "Quotation", "Client approval", "Engagement", "Processing", "Clearance / export completion", "Delivery", "Reconciliation", "Compliance hold", "Closed", "Rejected", "Cancelled"];
 const authorityOptions = ["Not checked", "Verification pending", "Verified", "Partner verification pending", "Partner verified", "Not authorised", "On hold"];
 const documentOptions = ["Not received", "Partially received", "Under review", "Complete", "Exception"];
 const riskOptions = ["Restricted / prohibited goods", "Permit required", "Classification uncertain", "Origin concern", "Value / invoice concern", "Document inconsistency", "Counterparty verification", "Payment concern", "Partner dependency"];
@@ -105,7 +105,7 @@ export default function TradeOperations() {
   const counts = useMemo(() => ({
     open: items.filter(x => !["Closed", "Rejected", "Cancelled"].includes(x.stage)).length,
     review: items.filter(x => ["Enquiry", "Qualification", "Document review"].includes(x.stage)).length,
-    held: items.filter(x => x.authorityStatus === "On hold" || x.documentsStatus === "Exception" || x.riskFlags.length > 0).length,
+    held: items.filter(x => x.stage === "Compliance hold" || x.authorityStatus === "On hold" || x.documentsStatus === "Exception" || x.riskFlags.length > 0).length,
     active: items.filter(x => ["Engagement", "Processing", "Clearance / export completion", "Delivery", "Reconciliation"].includes(x.stage)).length,
   }), [items]);
 
@@ -137,7 +137,7 @@ export default function TradeOperations() {
         </div>
         <div className="mt-5"><p className="text-[9px] font-extrabold uppercase tracking-[.14em] text-[#637083]">Risk flags</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{riskOptions.map(risk=><label key={risk} className="flex items-start gap-2 text-xs text-[#34465B]"><input type="checkbox" checked={form.riskFlags.includes(risk)} onChange={()=>toggleRisk(risk)} className="mt-0.5 accent-[#B8121C]"/>{risk}</label>)}</div></div>
         <Field label="Add internal note (appends to history)"><textarea rows={3} maxLength={1000} className={control+" py-3"} value={form.internalNote} onChange={e=>setForm(s=>({...s,internalNote:e.target.value}))} placeholder="Record a decision, verification source or follow-up…"/></Field>
-        <div className="border-l-2 border-[#B8121C] bg-[#F7F1E9] p-3 text-xs leading-5 text-[#5D6874]">Authority gate: {securedStages.has(form.stage)?"This stage requires Hubil or partner authority to be verified.":"This stage does not authorise regulated representation."} No customs filing or payment is performed by this system.</div>
+        <div className="border-l-2 border-[#B8121C] bg-[#F7F1E9] p-3 text-xs leading-5 text-[#5D6874]">Authority gate: {form.stage==="Compliance hold"?"Work is paused pending a documented compliance or authority review.":securedStages.has(form.stage)?"This stage requires Hubil or partner authority to be verified.":"This stage does not authorise regulated representation."} No customs filing or payment is performed by this system.</div>
         {selected.internalNotes&&<details className="border border-[#E0E4E8] bg-white p-4"><summary className="cursor-pointer text-xs font-extrabold">Internal history</summary><pre className="mt-3 whitespace-pre-wrap break-words text-xs leading-5 text-[#637083]">{selected.internalNotes}</pre></details>}
         </section>
       </div>
