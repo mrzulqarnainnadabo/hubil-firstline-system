@@ -75,7 +75,7 @@ export async function validateTradeDataSource(token: string, dataSourceId: strin
       issues.push(`missing ${name}`);
       continue;
     }
-    const actual = property.type === "auto_increment_id" ? "unique_id" : property.type;
+    const actual = property.type === "auto_increment_id" ? "unique_id" : property.type === "text" ? "rich_text" : property.type;
     if (actual !== expected) issues.push(`${name}: expected ${expected}, found ${actual}`);
     const required = REQUIRED_OPTIONS[name];
     if (required) {
