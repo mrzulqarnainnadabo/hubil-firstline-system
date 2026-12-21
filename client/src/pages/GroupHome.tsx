@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, BriefcaseBusiness, Building2,
-  CheckCircle2, ChevronDown, Compass, Factory, FileCheck2, Globe2, Handshake,
-  Layers3, Menu, Network, PackageCheck, ShieldCheck, Ship, X
+  ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Factory, Handshake,
+  Layers3, Menu, PackageCheck, ShieldCheck, Ship, X
 } from "lucide-react";
 import { SITE } from "@/config/site";
 
@@ -69,7 +68,7 @@ const principles = [
   ["03", "Human-led engagement", "Enquiries are reviewed by people. No automated promise, quotation or commitment is made on the Group's behalf."],
 ];
 
-function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
   return (
     <div className={`mb-5 flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[.24em] ${light ? "text-[#E7A3A6]" : "text-[#A20F1B]"}`}>
       <span className={`h-px w-8 ${light ? "bg-[#E7A3A6]" : "bg-[#A20F1B]"}`} />
