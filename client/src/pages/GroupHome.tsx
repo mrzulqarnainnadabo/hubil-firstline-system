@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import {
-  ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Factory, Handshake,
+  ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Handshake,
   Layers3, Menu, PackageCheck, ShieldCheck, Ship, X
 } from "lucide-react";
 import { SITE } from "@/config/site";
@@ -24,23 +24,15 @@ const portfolio = [
     icon: Layers3,
     status: "Hubil FirstLine",
   },
-  {
-    number: "03",
-    title: "Other Group business interests",
-    description: "Additional business activities will be presented here after their scope, operating entities and supporting records are confirmed.",
-    tags: ["Portfolio in verification", "Evidence-led publication"],
-    href: "#engage",
-    icon: Factory,
-    status: "Details being verified",
-  },
+
 ];
 
 const pathways = [
   {
     title: "Become a client",
-    description: "Tell us what you need to achieve. We will review the scope and determine whether Hubil or an appropriate delivery partner is the right fit.",
+    description: "Explore the two current service pathways: trade and commercial enquiries, or digital operations through Hubil FirstLine.",
     action: "Explore services",
-    href: "/trade#enquiry",
+    href: "#portfolio",
     icon: BriefcaseBusiness,
     number: "01",
   },
@@ -178,7 +170,7 @@ export default function GroupHome() {
             <div><Eyebrow>Business portfolio</Eyebrow><h2 className="font-display max-w-[680px] text-4xl leading-[1.02] tracking-[-.04em] sm:text-6xl">Capabilities with a clear place in the Group.</h2></div>
             <p className="max-w-[350px] text-sm leading-6 text-[#66717B]">A practical overview of the operating pathways currently represented in the website. Additional business lines will be added after verification.</p>
           </div>
-          <div className="mt-12 grid gap-4 lg:grid-cols-3">
+          <div className="mt-12 grid max-w-[920px] gap-4 lg:grid-cols-2">
             {portfolio.map((item) => {
               const Icon = item.icon;
               return (
