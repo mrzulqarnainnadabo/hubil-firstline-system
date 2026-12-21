@@ -1,51 +1,56 @@
-# Hubil FirstLine — Digital Product Operating System Foundation
+# Hubil Group — Trade & Commercial Services
 
-Hubil FirstLine is the first operational layer of Hubil Group's repeatable digital-product delivery system. It preserves the existing Vite/React application, Vercel serverless functions, Notion operational database, GitHub source control and Vercel hosting.
+Hubil Group's first commercial digital priority is import, export and customs agency services. This repository contains the public trade enquiry experience and the existing FirstLine operating foundation.
 
-> This repository currently contains the public diagnostic, initial lead intelligence, private operator views and safe follow-up preparation. The six lifecycle workspaces are the operating model for future phases; they are not all implemented yet.
+**Important entity distinction:** Hubil Group is the parent company. Hubil FirstLine is a digital front door and operating-system project within the Group; it is not a replacement legal entity.
 
-## Current capabilities
+## Public experience
 
-- Public, mobile-first business diagnostic.
-- Rules-based brief, priority, recommended track and next-action preparation.
-- Server-side Notion lead creation in Hubil Clients.
-- Private operator Command Centre, client search, state actions and quality inspection.
-- Outreach planning that prepares drafts only.
-- Weekday Vercel Cron follow-up triage.
-- Human approval remains mandatory for all client-facing communication.
+- `/` — Hubil Group trade services front door.
+- `/firstline` — existing FirstLine business diagnostic.
+- `/ops` — private operator command centre.
+- `/ops/outreach` — human-reviewed outreach planning.
+- `/ops/trade` — private import/export transaction desk.
 
-## Technology and data ownership
+The trade enquiry form is deliberately disabled by default. It only accepts submissions when both `TRADE_ENQUIRIES_ENABLED=true` (server) and `VITE_TRADE_ENQUIRIES_ENABLED=true` (public UI) are set after the privacy notice, legal controller details, retention rules and live handling arrangements are approved. The API independently fails closed if the server flag is absent or false. The private data source must also be shared with the app integration and `NOTION_TRADE_DATA_SOURCE_ID` configured. It does not create an engagement, confirm authority or establish that a regulated service can be performed. Public claims about licences, port scope and direct capabilities must be approved against current corporate evidence before publication.
 
-- Frontend: Vite + React + TypeScript.
-- API: Vercel serverless functions; Express server retained for local/non-Vercel hosting.
-- Operational source of truth: Notion (Hubil Clients).
-- Hosting: Vercel.
-- Source control and CI: GitHub Actions.
+## Existing operating foundation
 
-No Supabase, Firebase or replacement database is introduced. Notion remains the operational source of truth.
+The FirstLine foundation preserves:
+- Public diagnostic and structured lead intake.
+- Notion as the existing operational source of truth.
+- Private operator summary, client search, state actions and quality inspection.
+- Draft-only outreach planning.
+- Scheduled triage with fail-closed operator and cron authentication.
+- Human approval for all client-facing communication.
 
-## Repository structure
+The secure operating foundation is currently represented by the draft PR `#3`; the newer trade-agency work is built on that branch to preserve its security and operating controls.
 
-```text
-api/
-  cron/                 # Scheduled triage
-  ops/                  # Private operator endpoints
-  lib/                  # Authorization, Notion access, diagnostic and safety contracts
-client/src/
-  components/           # Public diagnostic and shared UI
-  config/                # Site and diagnostic configuration
-  pages/                 # Public and operator pages
-docs/
-  architecture/
-  operating-methodology/
-  quality-standards/
-  handover/
-server/                  # Local Express runtime
-shared/                  # Cross-runtime constants
-tests/                   # Foundation security, validation and pagination tests
-```
+## Trade agency operations
 
-## Local setup
+The private **Hubil Trade Transactions** Notion database is the operational register for trade enquiries and transaction stages. Share it with the same Notion internal integration used by `NOTION_API_KEY` and set `NOTION_TRADE_DATA_SOURCE_ID` (the private database's data-source identifier). The public form does not accept shipment documents. The operator desk uses the existing `FIRSTLINE_OPS_SECRET` and is available at `/ops/trade`.
+
+Stage transitions are controlled; progression into engagement, processing, clearance, delivery, reconciliation and closure requires Hubil or partner authority to be marked verified. This is an application guardrail, not a substitute for legal review.
+
+## Trade agency documentation
+
+- [Import, export and customs agency operating model](docs/trade-agency/operating-model.md)
+- [Corporate evidence register template](docs/trade-agency/evidence-register-template.md)
+
+The evidence-register file is a blank template only. Completed corporate documents and confidential evidence must remain in private, access-controlled storage and must never be committed to this public repository.
+
+## Regulatory and capability boundary
+
+The application must distinguish direct licensed customs representation from trade coordination, document review and services delivered by licensed partners. No customs representation for compensation should be undertaken unless the relevant current authorisation, legal entity, scope and port/station are verified. The application does not calculate duties, classify goods, issue permits or make customs declarations.
+
+Relevant official resources:
+- Nigeria Customs Service: https://customs.gov.ng/
+- B’Odogwu Nigeria Trade Portal: https://bodogwu.customs.gov.ng/manifest
+- NCS Licences and Permits: https://licences.customs.gov.ng/signup.php
+- NEPC export documentation: https://nepc.gov.ng/get-started/export-documents-procedures/
+- Nigeria Trade Portal: https://tip.nsw.gov.ng/trading-with-nigeria/export-procedure
+
+## Development
 
 Requirements: Node.js 22 and pnpm 10.4.1.
 
@@ -53,95 +58,19 @@ Requirements: Node.js 22 and pnpm 10.4.1.
 corepack enable
 corepack prepare pnpm@10.4.1 --activate
 pnpm install --frozen-lockfile
-cp .env.example .env
-pnpm dev
-```
-
-The public application runs on the Vite development server. API integration tests requiring real Notion access should be run only against a designated test database.
-
-## Configuration
-
-Set these variables server-side in Vercel or in a local server environment. Never prefix secrets with `VITE_`.
-
-| Variable | Purpose |
-| --- | --- |
-| `NOTION_API_KEY` | Notion integration token |
-| `NOTION_DATABASE_ID` | Hubil Clients database ID |
-| `FIRSTLINE_OPS_SECRET` | Private operator API key; minimum 32 characters |
-| `CRON_SECRET` | Separate scheduled-job credential; minimum 32 characters |
-| `FIRSTLINE_AUTOPILOT_WEBHOOK_URL` | Optional internal due-work notification webhook |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `FOUNDER_WHATSAPP_TO` | Optional founder-only alert channel |
-| `RESEND_API_KEY`, `FOUNDER_EMAIL_TO`, `NOTIFY_EMAIL_FROM` | Optional founder-only email alerts |
-| `PORT`, `NODE_ENV` | Local Express runtime |
-
-The operator and cron secrets are separate and fail closed if missing or shorter than 32 characters. The operator key is entered manually in the private workspace and kept in tab-scoped session storage. This is a shared operator credential, not individual accounts or role-based access.
-
-## API surface
-
-| Method | Path | Access | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/health` | Public | Reports service and configuration presence only |
-| POST | `/api/diagnostic` | Public | Validates and processes an inbound diagnostic |
-| GET | `/api/ops/summary` | Operator | Pipeline totals and attention queue |
-| GET | `/api/ops/clients` | Operator | Search client records |
-| POST | `/api/ops/action` | Operator | Change allowed automation state |
-| GET | `/api/ops/quality` | Operator | Data-quality and possible-duplicate review |
-| GET | `/api/ops/outreach-plan` | Operator | Prepare outreach drafts; sends nothing |
-| GET | `/api/cron/firstline-autopilot` | Cron | Scheduled follow-up triage |
-
-Operator endpoints require `Authorization: Bearer <FIRSTLINE_OPS_SECRET>`. Cron requires `Authorization: Bearer <CRON_SECRET>`. Missing credentials return a configuration error; invalid credentials return 401.
-
-## Automation safety
-
-- No prospect outreach is sent by the outreach planner.
-- Phone numbers are not interpreted as WhatsApp consent.
-- Legacy values in a WhatsApp property do not establish consent; WhatsApp outreach remains disabled until an explicit consent model exists.
-- Parked, Active and Ready for human records are excluded from autopilot triage so scheduled runs cannot overwrite an operator's pending decision.
-- Delivered and Support records are excluded from proactive outreach planning.
-- Follow-up cooldowns remain in place.
-- Notion scans paginate and report when their configured ceiling is reached.
-
-## Quality commands
-
-```bash
 pnpm check
 pnpm test
 pnpm build
 ```
 
-TypeScript checks include the API functions. Unit tests cover authorization, public diagnostic validation, outreach channel safety and Notion pagination. Live Notion and Vercel Cron smoke tests require configured credentials and must be performed in a controlled environment.
+Do not run live Notion writes against production for testing. Use an explicitly approved test record or test database. Never expose server-side secrets in browser code, source control, logs or screenshots.
 
-## Deployment
+## Release discipline
 
-1. Connect the repository to the intended Vercel project.
-2. Set the required variables separately for Preview and Production.
-3. Verify the Hubil Clients integration is connected to the Notion database and that the property names/types match the application contract.
-4. Configure the Vercel Cron schedule in `vercel.json`.
-5. Deploy only after GitHub Actions passes.
-6. Verify `/api/health`, operator authorization, diagnostic intake and cron authentication without exposing secret values.
+- Work on feature branches and draft pull requests.
+- Do not merge or deploy production without explicit approval.
+- Verify licence status, entity name, expiry and port/station scope before public claims.
+- Do not send outreach automatically.
+- Do not store customer shipment documents or sensitive identity/financial data in the public repository.
 
-Do not deploy a branch or enable scheduled writes against production Notion until the integration schema and credentials have been verified.
-
-## Operating methodology
-
-See:
-- [System architecture](docs/architecture/system-architecture.md)
-- [Notion data contract](docs/architecture/notion-data-contract.md)
-- [Operating playbook](docs/operating-methodology/firstline-operating-playbook.md)
-- [Quality and acceptance](docs/quality-standards/quality-and-acceptance.md)
-- [Foundation activation checklist](docs/handover/foundation-activation-checklist.md)
-
-## Six-stage target operating model
-
-1. Client acquisition
-2. Discovery and strategy
-3. Design and experience
-4. Engineering and delivery
-5. Launch and handover
-6. Maintenance and growth
-
-The methodology is documented now; dedicated workspaces for all six stages are deliberately out of scope for this foundation milestone.
-
----
-
-Powered by Hubil Group Systems · MIT License
+Powered by Hubil Group Systems.

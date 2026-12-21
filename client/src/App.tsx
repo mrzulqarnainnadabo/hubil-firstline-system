@@ -1,20 +1,24 @@
-/** Design context — A single light editorial page with dark ink sections and signal-red actions. */
+/** Hubil Group trade front door with the existing FirstLine diagnostic preserved. */
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import TradeAgency from "./pages/TradeAgency";
 import Home from "./pages/Home";
 import CommandCentre from "./pages/CommandCentre";
 import OutreachMission from "./pages/OutreachMission";
+import TradeOperations from "./pages/TradeOperations";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={TradeAgency} />
+      <Route path="/firstline" component={Home} />
       <Route path="/ops" component={CommandCentre} />
       <Route path="/ops/outreach" component={OutreachMission} />
+      <Route path="/ops/trade" component={TradeOperations} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
