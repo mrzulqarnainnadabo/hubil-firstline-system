@@ -13,6 +13,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
+  // Public intake remains closed unless management explicitly enables it
+  // after privacy, consent, retention, monitoring and abuse controls are approved.
+  if (process.env.FIRSTLINE_DIAGNOSTIC_ENABLED !== "true") {
+    return res.status(503).json({
+      ok: false,
+      error: "Diagnostic intake is temporarily closed. Please contact Hubil directly.",
+    });
+  }
+
   const bodySize = Buffer.byteLength(JSON.stringify(req.body ?? {}), "utf8");
   if (bodySize > 32 * 1024) {
     return res.status(413).json({ ok: false, error: "Diagnostic payload is too large" });
