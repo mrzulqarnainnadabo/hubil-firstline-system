@@ -36,6 +36,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
+  if (process.env.TRADE_ENQUIRIES_ENABLED !== "true") {
+    return res.status(503).json({ ok: false, error: "Online trade enquiries are not yet open. Please contact Hubil for general information." });
+  }
+
   const origin = req.headers.origin;
   const host = req.headers.host;
   if (typeof origin === "string" && typeof host === "string") {
