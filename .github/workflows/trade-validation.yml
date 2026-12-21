@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/hubil-trade-agency-reconstruction
+      - release/hubil-trade-main-promotion
 
 permissions:
   contents: read
