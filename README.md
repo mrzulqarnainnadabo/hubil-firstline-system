@@ -1,27 +1,31 @@
-# Hubil Group — Trade & Commercial Services
+# Hubil Group — Corporate & Commercial Platform
 
-Hubil Group's first commercial digital priority is import, export and customs agency services. This repository contains the public trade enquiry experience and the existing FirstLine operating foundation.
+Hubil Group is the corporate identity of **Hubil Global Services Ltd**. This repository contains the public corporate front door, commercial service pathways and existing FirstLine operating foundation.
 
-**Entity distinction:** Hubil Group is the parent company. Hubil FirstLine is a digital front door and operating-system project within the Group; it is not a replacement legal entity.
+**Entity distinction**
+- **Hubil Global Services Ltd** is the legal company.
+- **Hubil Group** is the corporate identity across its business interests.
+- **Hubil FirstLine** is a digital operations initiative within the wider Group; it is not the parent company or a separate legal contracting entity unless corporate records establish otherwise.
 
 ## Public experience
 
-- `/` — Hubil Group trade services front door.
+- `/` — Hubil Group corporate homepage and business portfolio.
+- `/trade` — trade services front door and enquiry journey.
 - `/firstline` — existing FirstLine business diagnostic.
 - `/ops` — private operator command centre.
 - `/ops/outreach` — human-reviewed outreach planning.
 - `/ops/trade` — private import/export transaction desk.
 
-The trade enquiry form is deliberately disabled by default. It only accepts submissions when both `TRADE_ENQUIRIES_ENABLED=true` (server) and `VITE_TRADE_ENQUIRIES_ENABLED=true` (public UI) are set after the privacy notice, legal controller details, retention rules and live handling arrangements are approved. The API independently fails closed if the server flag is absent or false. The private data source must also be shared with the app integration and `NOTION_TRADE_DATA_SOURCE_ID` configured. It does not create an engagement, confirm authority or establish that a regulated service can be performed. Public claims about licences, port scope and direct capabilities must be approved against current corporate evidence before publication.
+The corporate homepage separates client, partner and supplier engagement routes. Partnership and supplier links open a pre-addressed email draft; they do not submit data to Hubil. The trade enquiry form remains deliberately disabled by default. It only accepts submissions when both `TRADE_ENQUIRIES_ENABLED=true` (server) and `VITE_TRADE_ENQUIRIES_ENABLED=true` (public UI) are set after privacy, legal controller details, retention rules and live handling arrangements are approved. The API independently fails closed if the server flag is absent or false.
 
-## Release and deployment status
+## Corporate content and publication rules
 
-- The trade-agency experience and private transaction desk are integrated into `main`.
-- The main-branch CI validation passed for the integration commit.
-- The primary Vercel project `hubil-firstline-system` has a READY Production deployment for `main` commit `696fc20`, assigned to `hubil-firstline-system.vercel.app`.
-- Two duplicate Vercel projects remain linked to this repository. Their duplicate Production deployments for this commit were cancelled; future pushes may still queue builds until those extra project links are reviewed.
-- The Notion workspace connection confirms that the trade data source and its schema exist. The separate server-side Notion integration used by the application has not yet passed an end-to-end read/write smoke test.
-- Public enquiry intake remains closed: both `TRADE_ENQUIRIES_ENABLED` and `VITE_TRADE_ENQUIRIES_ENABLED` are explicitly `false` in the primary project's Production and Preview environments.
+- Do not invent company history, business units, licences, clients, transactions, revenue, geographic reach or achievements.
+- Publish additional business lines only after confirming their operating scope, contracting entity, responsible management and evidence.
+- Keep completed corporate records, licences, client contracts, shipment files, personal data and confidential agreements in private access-controlled storage. This public repository may contain templates and non-confidential implementation documentation only.
+- Distinguish direct Hubil services from services delivered by separately identified and appropriately authorised partners.
+- Do not publish customs representation claims until the exact legal entity, current authorisation, scope and port/station are independently verified.
+- Social profile links and handles must not be added until the exact official usernames are confirmed.
 
 ## Existing operating foundation
 
@@ -33,29 +37,23 @@ The FirstLine foundation preserves:
 - Scheduled triage with fail-closed operator and cron authentication.
 - Human approval for all client-facing communication.
 
-## Trade agency operations
+The private trade transaction desk is available at `/ops/trade`. Its operator credential is stored in browser session storage for the active session; sign out to clear it, and do not use shared or public devices.
 
-The private **Hubil Trade Transactions** Notion data source is the operational register for trade enquiries and transaction stages. Share it with the same Notion internal integration used by `NOTION_API_KEY` and set `NOTION_TRADE_DATA_SOURCE_ID` (the private data-source identifier). The public form does not accept shipment documents. The operator desk uses the existing `FIRSTLINE_OPS_SECRET` and is available at `/ops/trade`.
+## Trade enquiry controls
 
-The API requires a valid bearer credential for operator access, validates that a transaction belongs to the configured trade data source before updating it, and enforces stage and authority checks. Stage controls are application safeguards, not proof of legal authority. The operator credential is stored in the browser's session storage for the active session; sign out to clear it, and do not use shared or public devices.
+The trade enquiry form is deliberately disabled by default. Both `TRADE_ENQUIRIES_ENABLED` and `VITE_TRADE_ENQUIRIES_ENABLED` must be explicitly enabled only after the privacy notice, legal controller details, retention rules, monitoring and live handling arrangements are approved. The server API independently fails closed. The Notion trade data source exists, but the server-side Notion integration has not passed an end-to-end read/write smoke test. Do not activate public intake based on the UI alone.
 
-## Trade agency documentation
+The application does not calculate duties, classify goods, issue permits or make customs declarations. No customs representation for compensation should be undertaken unless current authorisation, legal entity, scope and port/station are verified.
 
+## Business development
+
+See:
+- [Hubil Group business-development operating model](docs/group-redesign/business-development-system.md)
+- [Corporate evidence and content readiness register](docs/group-redesign/content-evidence-register.md)
 - [Import, export and customs agency operating model](docs/trade-agency/operating-model.md)
 - [Corporate evidence register template](docs/trade-agency/evidence-register-template.md)
 
-The evidence-register file is a blank template only. Completed corporate documents and confidential evidence must remain in private, access-controlled storage and must never be committed to this public repository.
-
-## Regulatory and capability boundary
-
-The application must distinguish direct licensed customs representation from trade coordination, document review and services delivered by licensed partners. No customs representation for compensation should be undertaken unless the relevant current authorisation, legal entity, scope and port/station are verified. The application does not calculate duties, classify goods, issue permits or make customs declarations.
-
-Relevant official resources:
-- Nigeria Customs Service: https://customs.gov.ng/
-- B’Odogwu Nigeria Trade Portal: https://bodogwu.customs.gov.ng/manifest
-- NCS Licences and Permits: https://licences.customs.gov.ng/signup.php
-- NEPC export documentation: https://nepc.gov.ng/get-started/export-documents-procedures/
-- Nigeria Trade Portal: https://tip.nsw.gov.ng/trading-with-nigeria/export-procedure
+The business-development model is a proposed workflow, not a claim that a CRM, partner network, supplier registry or public intake system is already live.
 
 ## Development
 
@@ -77,7 +75,7 @@ Do not run live Notion writes against production for testing. Use an explicitly 
 - Keep changes on feature branches and review the resulting pull request and CI checks.
 - Merge only changes explicitly authorised by the project owner.
 - Treat Production deployment as a separate release decision; do not deploy until the canonical Vercel project, environment variables, current limits and release target are confirmed.
-- Keep public enquiry intake disabled until the privacy notice, legal controller details, retention rules and live handling arrangements are approved.
+- Keep public enquiry intake disabled until privacy, legal controller details, retention rules and live handling arrangements are approved.
 - Verify licence status, entity name, expiry and port/station scope before making public claims or undertaking regulated work.
 - Do not send outreach automatically.
 - Do not store customer shipment documents or sensitive identity/financial data in the public repository.
