@@ -57,6 +57,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 const inputClass = "min-h-12 w-full border border-[#D9DDE0] bg-white px-4 text-sm font-medium text-[#10263B] outline-none transition focus:border-[#B8121C] focus:ring-2 focus:ring-[#B8121C]/10";
 
+const enquiryIntakeEnabled = import.meta.env.VITE_TRADE_ENQUIRIES_ENABLED === "true";
+
 export default function TradeAgency() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [form, setForm] = useState<Enquiry>(initial);
@@ -66,7 +68,7 @@ export default function TradeAgency() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || !enquiryIntakeEnabled) return;
     setSubmitting(true);
     setSubmitError("");
     setSubmittedReference("");
@@ -175,6 +177,8 @@ export default function TradeAgency() {
         <div className="mx-auto grid max-w-[1440px] gap-14 px-5 sm:px-8 lg:grid-cols-[.7fr_1.3fr] lg:px-14">
           <div><p className="mb-5 text-[10px] font-bold uppercase tracking-[.25em] text-[#B8121C]">Start with the facts</p><h2 className="font-display text-5xl leading-[1.02] tracking-[-.05em] sm:text-6xl">Tell us what needs to move.</h2><p className="mt-7 max-w-md text-sm leading-7 text-[#65717B]">Share the basic transaction details. Your enquiry is recorded for a Hubil operator to review. It does not create an engagement, confirm a licence scope or guarantee customs clearance.</p><div className="mt-10 border-l-2 border-[#B8121C] pl-5"><p className="text-sm font-semibold">Need to speak first?</p><a href={SITE.primaryWhatsAppUrl} className="mt-2 inline-flex items-center text-sm font-bold text-[#B8121C]">Contact Hubil on WhatsApp <ArrowUpRight className="ml-2" size={15}/></a></div></div>
           <form onSubmit={submit} className="border border-[#D9DDE0] p-5 sm:p-8">
+            {!enquiryIntakeEnabled && <div role="status" className="mb-7 border-l-2 border-[#B8121C] bg-[#F5F4F0] p-4"><p className="text-sm font-bold text-[#10263B]">Online enquiry intake is not yet open.</p><p className="mt-2 text-xs leading-5 text-[#65717B]">We are completing privacy and live-handling approvals before collecting enquiry details here. Please do not submit personal, shipment or identity information through this form yet.</p></div>}
+            <fieldset disabled={!enquiryIntakeEnabled} className="min-w-0 disabled:opacity-45">
             <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={form.website} onChange={e=>update("website",e.target.value)} name="website"/>
             <div className="mb-8 flex items-center justify-between border-b border-[#E5E6E5] pb-5"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#B8121C]">Trade enquiry</p><h3 className="mt-2 font-display text-2xl">Transaction overview</h3></div><PackageCheck className="text-[#9AA3A9]" size={25}/></div>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -195,6 +199,7 @@ export default function TradeAgency() {
             <p className="mt-4 text-[11px] leading-5 text-[#78838C]">Do not include passwords, bank details or identity documents. If the shipment requires document review, the team will explain a secure channel after initial qualification.</p>
             {submitError && <p role="alert" className="mt-3 text-xs font-semibold text-[#A51C25]">{submitError}</p>}
             {submittedReference && <div role="status" className="mt-5 border border-[#B8D8C8] bg-[#F0F8F3] p-4"><p className="flex items-center gap-2 text-xs font-bold text-[#23654D]"><Check size={15}/> Enquiry received</p><p className="mt-2 font-display text-2xl text-[#10263B]">{submittedReference}</p><p className="mt-1 text-xs leading-5 text-[#526174]">Your enquiry is in the review queue. A Hubil operator must verify the scope and next steps before any commercial commitment.</p></div>}
+            </fieldset>
           </form>
         </div>
       </section>
