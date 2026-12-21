@@ -114,10 +114,12 @@ export function DiagnosticFlow({ whatsappUrl, onComplete }: DiagnosticFlowProps)
       setCompleted(completedResponse);
       setSubmitted(true);
     } catch (err) {
-      console.warn("Diagnostic API unavailable, completing locally:", err);
-      onComplete?.(completedResponse);
-      setCompleted(completedResponse);
-      setSubmitted(true);
+      console.warn("Diagnostic submission failed:", err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "We could not confirm receipt. Please try again or contact Hubil directly.",
+      );
     } finally {
       setIsSubmitting(false);
     }

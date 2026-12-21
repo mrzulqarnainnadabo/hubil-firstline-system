@@ -2,8 +2,6 @@
  * FirstLine landing — dual-track diagnostic front door.
  * Institutions and serious brands. Outcomes only. No prices.
  */
-import { DiagnosticFlow } from "@/components/DiagnosticFlow";
-import { DIAGNOSTIC_SOURCE, DiagnosticResponse } from "@/config/diagnostic";
 import { SITE, PRIMARY_WHATSAPP_MESSAGE } from "@/config/site";
 import {
   ArrowUpRight,
@@ -42,17 +40,12 @@ function SignalLabel({
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [lastDiagnostic, setLastDiagnostic] =
-    useState<DiagnosticResponse | null>(null);
 
   const jumpTo = (id: string) => {
     setMenuOpen(false);
     document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  function recordDiagnostic(response: DiagnosticResponse) {
-    setLastDiagnostic(response);
-  }
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#F8F6F1] text-[#0D2037]">
@@ -103,7 +96,7 @@ export default function Home() {
             onClick={() => jumpTo("#diagnostic")}
             className="hidden items-center gap-2 bg-[#B8121C] px-4 py-2.5 text-xs font-extrabold text-white transition-all duration-200 hover:bg-[#D02832] active:scale-[0.97] sm:inline-flex"
           >
-            <ShieldCheck size={16} /> Start diagnostic
+            <ShieldCheck size={16} /> Speak with Hubil
           </button>
           <button
             type="button"
@@ -123,7 +116,7 @@ export default function Home() {
             aria-label="Mobile navigation"
           >
             {[
-              ["#diagnostic", "Start the diagnostic"],
+              ["#diagnostic", "Speak with Hubil"],
               ["#systems", "The systems"],
               ["#contact", "Contact Hubil"],
             ].map(([href, label]) => (
@@ -167,7 +160,7 @@ export default function Home() {
                     onClick={() => jumpTo("#diagnostic")}
                     className="group inline-flex items-center justify-center gap-3 bg-[#B8121C] px-6 py-4 text-sm font-extrabold text-white shadow-xl shadow-black/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#D02832] active:scale-[0.97]"
                   >
-                    <ShieldCheck size={20} /> Start the Diagnostic{" "}
+                    <ShieldCheck size={20} /> Speak with Hubil{" "}
                     <ArrowUpRight
                       size={17}
                       className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -258,7 +251,7 @@ export default function Home() {
               <div>
                 <SignalLabel>Start here</SignalLabel>
                 <h2 className="font-display max-w-3xl text-4xl leading-[1.02] tracking-[-0.04em] text-[#0D2037] sm:text-5xl">
-                  FirstLine diagnostic.
+                  A direct conversation with Hubil.
                 </h2>
               </div>
               <p className="max-w-md text-base leading-7 text-[#526174] lg:justify-self-end">
@@ -268,18 +261,32 @@ export default function Home() {
                 fit.
               </p>
             </div>
-            <div className="mt-12">
-              <DiagnosticFlow
-                whatsappUrl={directWhatsApp}
-                onComplete={recordDiagnostic}
-              />
+            <div className="mt-12 grid gap-6 border border-[#D8D4CC] bg-white p-6 shadow-[0_24px_70px_rgba(13,32,55,0.07)] sm:grid-cols-[1fr_auto] sm:items-center sm:p-9">
+              <div>
+                <p className="text-[0.62rem] font-extrabold uppercase tracking-[0.18em] text-[#B8121C]">
+                  Enquiry intake temporarily closed
+                </p>
+                <h3 className="mt-3 font-display text-3xl leading-tight tracking-[-0.04em] text-[#0D2037]">
+                  Start with a real conversation.
+                </h3>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#526174]">
+                  We are completing the privacy, consent and secure handling checks
+                  for the structured diagnostic. No information is being collected
+                  through this page at the moment. Contact Hubil directly and a
+                  person can guide the next step.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 sm:min-w-[210px]">
+                <a href={directWhatsApp} target="_blank" rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 bg-[#B8121C] px-5 py-3.5 text-sm font-extrabold text-white hover:bg-[#D02832]">
+                  <MessageCircle size={17} /> WhatsApp Hubil
+                </a>
+                <a href={`mailto:${SITE.email}`}
+                  className="inline-flex items-center justify-center gap-2 border border-[#D8D4CC] px-5 py-3.5 text-sm font-extrabold text-[#0D2037] hover:bg-[#F8F6F1]">
+                  <Mail size={17} /> Email Hubil
+                </a>
+              </div>
             </div>
-            {lastDiagnostic && (
-              <p className="sr-only">
-                Diagnostic completed for {lastDiagnostic.orgName || lastDiagnostic.fullName} from{" "}
-                {DIAGNOSTIC_SOURCE}.
-              </p>
-            )}
           </div>
         </section>
 
@@ -290,7 +297,7 @@ export default function Home() {
               Matched to the dominant gap.
             </h2>
             <p className="mt-5 max-w-2xl text-base leading-7 text-[#526174]">
-              After the diagnostic we map you to the lightest system that solves
+              After an initial conversation we map you to the lightest system that solves
               the real problem — not the heaviest package on the menu.
             </p>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -345,7 +352,7 @@ export default function Home() {
           <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
             <SignalLabel>How we work</SignalLabel>
             <h2 className="font-display max-w-2xl text-3xl tracking-[-0.04em] text-[#0D2037] sm:text-4xl">
-              Diagnostic → brief → human reply → discovery → systems.
+              Conversation → brief → human review → discovery → systems.
             </h2>
             <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {SITE.howWeWork.map((step, index) => (
@@ -383,7 +390,7 @@ export default function Home() {
             <div>
               <SignalLabel light>Next step</SignalLabel>
               <h2 className="font-display text-4xl leading-[1.02] tracking-[-0.04em] text-white sm:text-5xl">
-                Complete the diagnostic. We continue with context.
+                Tell us what needs to work better.
               </h2>
               <p className="mt-6 max-w-md text-base leading-7 text-slate-300">
                 Or message directly if you need to speak now. We still tell you
