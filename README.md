@@ -18,10 +18,10 @@ The trade enquiry form is deliberately disabled by default. It only accepts subm
 
 - The trade-agency experience and private transaction desk are integrated into `main`.
 - The main-branch CI validation passed for the integration commit.
-- The primary Vercel project still has an older Production deployment; a current Production release has not been verified.
-- The Notion connection used by the deployed application has not yet passed an end-to-end read/write smoke test.
-- Public enquiry intake remains closed. Do not enable either intake flag until privacy, legal-controller and live-handling approvals are complete.
-- A Vercel project with a newer branch deployment is not automatically the canonical production project. Confirm the project, domain and environment configuration before promoting a release.
+- The primary Vercel project `hubil-firstline-system` has a READY Production deployment for `main` commit `696fc20`, assigned to `hubil-firstline-system.vercel.app`.
+- Two duplicate Vercel projects remain linked to this repository. Their duplicate Production deployments for this commit were cancelled; future pushes may still queue builds until those extra project links are reviewed.
+- The Notion workspace connection confirms that the trade data source and its schema exist. The separate server-side Notion integration used by the application has not yet passed an end-to-end read/write smoke test.
+- Public enquiry intake remains closed: both `TRADE_ENQUIRIES_ENABLED` and `VITE_TRADE_ENQUIRIES_ENABLED` are explicitly `false` in the primary project's Production and Preview environments.
 
 ## Existing operating foundation
 
