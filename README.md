@@ -12,7 +12,7 @@ Hubil Group's first commercial digital priority is import, export and customs ag
 - `/ops/outreach` — human-reviewed outreach planning.
 - `/ops/trade` — private import/export transaction desk.
 
-Once the private data source is shared with the app integration and `NOTION_TRADE_DATA_SOURCE_ID` is configured, the trade enquiry form stores a structured enquiry after explicit contact consent. Until then, it fails closed with a contact fallback and does not pretend to save the enquiry. It does not create an engagement, confirm authority or establish that a regulated service can be performed. Public claims about licences, port scope and direct capabilities must be approved against current corporate evidence before publication.
+The trade enquiry form is deliberately disabled by default. It only accepts submissions when both `TRADE_ENQUIRIES_ENABLED=true` (server) and `VITE_TRADE_ENQUIRIES_ENABLED=true` (public UI) are set after the privacy notice, legal controller details, retention rules and live handling arrangements are approved. The API independently fails closed if the server flag is absent or false. The private data source must also be shared with the app integration and `NOTION_TRADE_DATA_SOURCE_ID` configured. It does not create an engagement, confirm authority or establish that a regulated service can be performed. Public claims about licences, port scope and direct capabilities must be approved against current corporate evidence before publication.
 
 ## Existing operating foundation
 
