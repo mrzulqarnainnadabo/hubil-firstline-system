@@ -123,5 +123,10 @@ Before a public form or supplier registration system is activated:
 5. Test validation, spam controls, rate limits, access control and failure handling.
 6. Approve document types and secure storage; avoid collecting unnecessary sensitive files.
 7. Obtain management sign-off for live intake.
+8. Confirm a durable rate-limit / abuse-control design and alert ownership; do not rely on process-memory throttling in serverless functions.
+9. Verify the live Notion write path against a dedicated test database before pointing production intake at any operational database.
+10. Confirm that the user-facing success state is shown only after the record is durably saved.
 
-Until these gates are met, use direct email drafts and human-reviewed conversations. No automated outreach or auto-acceptance.
+The FirstLine diagnostic API is fail-closed: it returns `503` unless `FIRSTLINE_DIAGNOSTIC_ENABLED=true` is explicitly configured in the production environment. Keep the variable absent or set to `false` until every gate above is evidenced and management approves activation. The website currently directs prospects to direct human contact rather than collecting form submissions.
+
+Until these gates are met, use direct human conversations and human-reviewed follow-up. No automated outreach or auto-acceptance.
