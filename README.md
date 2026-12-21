@@ -2,7 +2,7 @@
 
 Hubil Group's first commercial digital priority is import, export and customs agency services. This repository contains the public trade enquiry experience and the existing FirstLine operating foundation.
 
-**Important entity distinction:** Hubil Group is the parent company. Hubil FirstLine is a digital front door and operating-system project within the Group; it is not a replacement legal entity.
+**Entity distinction:** Hubil Group is the parent company. Hubil FirstLine is a digital front door and operating-system project within the Group; it is not a replacement legal entity.
 
 ## Public experience
 
@@ -14,6 +14,15 @@ Hubil Group's first commercial digital priority is import, export and customs ag
 
 The trade enquiry form is deliberately disabled by default. It only accepts submissions when both `TRADE_ENQUIRIES_ENABLED=true` (server) and `VITE_TRADE_ENQUIRIES_ENABLED=true` (public UI) are set after the privacy notice, legal controller details, retention rules and live handling arrangements are approved. The API independently fails closed if the server flag is absent or false. The private data source must also be shared with the app integration and `NOTION_TRADE_DATA_SOURCE_ID` configured. It does not create an engagement, confirm authority or establish that a regulated service can be performed. Public claims about licences, port scope and direct capabilities must be approved against current corporate evidence before publication.
 
+## Release and deployment status
+
+- The trade-agency experience and private transaction desk are integrated into `main`.
+- The main-branch CI validation passed for the integration commit.
+- The primary Vercel project still has an older Production deployment; a current Production release has not been verified.
+- The Notion connection used by the deployed application has not yet passed an end-to-end read/write smoke test.
+- Public enquiry intake remains closed. Do not enable either intake flag until privacy, legal-controller and live-handling approvals are complete.
+- A Vercel project with a newer branch deployment is not automatically the canonical production project. Confirm the project, domain and environment configuration before promoting a release.
+
 ## Existing operating foundation
 
 The FirstLine foundation preserves:
@@ -24,13 +33,11 @@ The FirstLine foundation preserves:
 - Scheduled triage with fail-closed operator and cron authentication.
 - Human approval for all client-facing communication.
 
-The secure operating foundation is currently represented by the draft PR `#3`; the newer trade-agency work is built on that branch to preserve its security and operating controls.
-
 ## Trade agency operations
 
-The private **Hubil Trade Transactions** Notion database is the operational register for trade enquiries and transaction stages. Share it with the same Notion internal integration used by `NOTION_API_KEY` and set `NOTION_TRADE_DATA_SOURCE_ID` (the private database's data-source identifier). The public form does not accept shipment documents. The operator desk uses the existing `FIRSTLINE_OPS_SECRET` and is available at `/ops/trade`.
+The private **Hubil Trade Transactions** Notion data source is the operational register for trade enquiries and transaction stages. Share it with the same Notion internal integration used by `NOTION_API_KEY` and set `NOTION_TRADE_DATA_SOURCE_ID` (the private data-source identifier). The public form does not accept shipment documents. The operator desk uses the existing `FIRSTLINE_OPS_SECRET` and is available at `/ops/trade`.
 
-Stage transitions are controlled; progression into engagement, processing, clearance, delivery, reconciliation and closure requires Hubil or partner authority to be marked verified. This is an application guardrail, not a substitute for legal review.
+The API requires a valid bearer credential for operator access, validates that a transaction belongs to the configured trade data source before updating it, and enforces stage and authority checks. Stage controls are application safeguards, not proof of legal authority. The operator credential is stored in the browser's session storage for the active session; sign out to clear it, and do not use shared or public devices.
 
 ## Trade agency documentation
 
@@ -67,9 +74,11 @@ Do not run live Notion writes against production for testing. Use an explicitly 
 
 ## Release discipline
 
-- Work on feature branches and draft pull requests.
-- Do not merge or deploy production without explicit approval.
-- Verify licence status, entity name, expiry and port/station scope before public claims.
+- Keep changes on feature branches and review the resulting pull request and CI checks.
+- Merge only changes explicitly authorised by the project owner.
+- Treat Production deployment as a separate release decision; do not deploy until the canonical Vercel project, environment variables, current limits and release target are confirmed.
+- Keep public enquiry intake disabled until the privacy notice, legal controller details, retention rules and live handling arrangements are approved.
+- Verify licence status, entity name, expiry and port/station scope before making public claims or undertaking regulated work.
 - Do not send outreach automatically.
 - Do not store customer shipment documents or sensitive identity/financial data in the public repository.
 
